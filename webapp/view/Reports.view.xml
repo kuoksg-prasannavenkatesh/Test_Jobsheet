@@ -1,0 +1,1278 @@
+<mvc:View
+    controllerName="kuokjobsheet.controller.Reports"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout"
+    xmlns:html="http://www.w3.org/1999/xhtml">
+
+    <html:style>
+        /* ── Table Styling ── */
+        .jobsheetTableWithBorders .sapMListTblCell {
+            border-right: 1px solid #d9d9d9 !important;
+            padding: 0.4rem 0.6rem !important;
+        }
+        .jobsheetTableWithBorders .sapMListTblHeaderCell {
+            border-right: 1px solid #d9d9d9 !important;
+            background-color: #e8eaf0 !important;
+            font-weight: bold !important;
+        }
+        .jobsheetTableWithBorders tbody tr:nth-child(odd)  { background-color: #fafafa !important; }
+        .jobsheetTableWithBorders tbody tr:nth-child(even) { background-color: #ffffff !important; }
+        .jobsheetTableWithBorders tbody tr:hover           { background-color: #e8f4f8 !important; }
+        .jobsheetTableWithBorders .sapMListTblCell:last-child,
+        .jobsheetTableWithBorders .sapMListTblHeaderCell:last-child { border-right: none !important; }
+        .jobsheetTableWithBorders table { border: 1px solid #d9d9d9 !important; }
+
+        /* ── Info Panel ── */
+        .reportInfoPanel {
+            background-color: #f8f9fa !important;
+            border-left: 4px solid #667eea !important;
+        }
+
+        /* ── Empty state ── */
+        .emptyStateBox { padding: 3rem; text-align: center; }
+
+        /* ── Suggestion dropdown (like ApproverDashboard) ── */
+        .repSuggestionList {
+            position: absolute;
+            z-index: 9999;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid #c0c0c0;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+            background: #fff;
+            width: 300px;
+        }
+    </html:style>
+
+    <Page id="rep_page_main" showNavButton="false">
+
+        <!-- ===== HEADER ===== -->
+        <customHeader>
+            <Bar id="rep_bar_header" class="sapMPageHeader">
+                <contentLeft>
+                    <Title id="rep_title_header" text="{view>/reportTitle}" level="H3"/>
+                </contentLeft>
+                <contentRight>
+                    <Button id="rep_btn_refresh" icon="sap-icon://refresh" type="Transparent"
+                        press="onRefreshData" tooltip="Refresh Data"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox id="rep_vbox_main" class="sapUiSmallMargin">
+
+                <!-- ===== UNAUTHORIZED BANNER ===== -->
+                <!-- Shown when auth check completed but user has no allowed Bukrs -->
+                <MessageStrip
+                    id="rep_strip_unauthorized"
+                    text="You are not authorized to access this report. Please contact your system administrator."
+                    type="Error"
+                    showIcon="true"
+                    showCloseButton="false"
+                    class="sapUiMediumMarginBottom"
+                    visible="{= ${view>/authChecked} === true &amp;&amp; ${view>/isAuthorized} === false }"/>
+
+                <!-- ===== REPORT INFO PANEL ===== -->
+                <Panel id="rep_panel_info" class="sapUiMediumMarginBottom reportInfoPanel">
+                    <content>
+                        <HBox id="rep_hbox_info" alignItems="Center" class="sapUiSmallMargin">
+                            <core:Icon src="sap-icon://information" class="sapUiTinyMarginEnd" color="#667eea"/>
+                            <VBox>
+                                <Title id="rep_title_info" text="{view>/reportTitle}" level="H4"/>
+                                <Text text="Role: {user>/role}" class="sapUiTinyMarginTop"/>
+                                <Text text="Total Records: {view>/recordCount}" class="sapUiTinyMarginTop"/>
+                            </VBox>
+                        </HBox>
+                    </content>
+                </Panel>
+
+                <!-- ===== FILTERS PANEL ===== -->
+                <Panel id="rep_panel_filters" headerText="Filters" expandable="true" expanded="true"
+                    class="sapUiMediumMarginBottom">
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+
+                            <!-- ROW 1: Company + Allocation (R01 only) + Status (other reports) -->
+                            <HBox id="rep_hbox_row1" wrap="Wrap" class="sapUiSmallMarginBottom">
+
+                            <!-- From Date -->
+<VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+    <Label text="From Date (Clock Date)" labelFor="rep_dp_from_date"/>
+    <DatePicker id="rep_dp_from_date"
+        width="160px"
+        placeholder="DD-MM-YYYY"
+        displayFormat="dd-MM-yyyy"
+        valueFormat="yyyy-MM-dd"/>
+</VBox>
+
+<!-- To Date -->
+<VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+    <Label text="To Date (Clock Date)" labelFor="rep_dp_to_date"/>
+    <DatePicker id="rep_dp_to_date"
+        width="160px"
+        placeholder="DD-MM-YYYY"
+        displayFormat="dd-MM-yyyy"
+        valueFormat="yyyy-MM-dd"/>
+</VBox>
+
+                                <!-- Company Code — shows bukrs - butxt -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                    <Label text="Company Code" labelFor="rep_cb_company_code"/>
+                                    <MultiComboBox id="rep_cb_company_code" width="260px" placeholder="All Companies"
+                                    selectionChange="onCompanyChange"
+                                        items="{company>/results}">
+                                        <core:ListItem key="{company>bukrs}"
+                                            text="{parts:[{path:'company>bukrs'},{path:'company>butxt'}], formatter:'._formatCompanyItem'}"/>
+                                    </MultiComboBox>
+                                </VBox>
+
+                               <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+    <Label text="Department" labelFor="rep_cb_department"/>
+    <MultiComboBox id="rep_cb_department"
+        width="260px"
+        placeholder="All Departments"
+        items="{department>/results}">
+        
+        <core:ListItem
+            key="{department>kostl}"
+            text="{parts:[{path:'department>kostl'},{path:'department>ltext'}], formatter:'._formatDepartmentItem'}"/>
+    </MultiComboBox>
+</VBox>
+
+                                <!-- Allocation Filter — ONLY for Report 01 -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom"
+                                    visible="{view>/showAllocationFilter}">
+                                    <Label text="Allocation" labelFor="rep_cb_allocation"/>
+                                    <Select id="rep_cb_allocation" width="220px"
+                                        items="{allocationOptions>/results}">
+                                        <core:ListItem key="{allocationOptions>key}" text="{allocationOptions>text}"/>
+                                    </Select>
+                                </VBox>
+
+                                <!-- Status Filter — only visible for reports that need it (NOT Report 01) -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom"
+                                    visible="{view>/showStatusFilter}">
+                                    <Label text="Status" labelFor="rep_cb_status"/>
+                                    <Select id="rep_cb_status" width="200px"
+                                        items="{statusOptions>/results}">
+                                        <core:ListItem key="{statusOptions>key}" text="{statusOptions>text}"/>
+                                    </Select>
+                                </VBox>
+
+                            </HBox>
+
+                            <!-- ROW 2: Project, WBS, Network, Activity, Work Order (only when showProjectFilters=true) -->
+                            <HBox id="rep_hbox_row2" wrap="Wrap" class="sapUiSmallMarginBottom"
+                                visible="{view>/showProjectFilters}">
+
+                                <!-- Project — search-as-you-type -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                    <Label text="Project No" labelFor="rep_mi_project"/>
+                                    <MultiInput id="rep_mi_project" width="300px"
+                                        placeholder="Type to search projects..."
+                                        showValueHelp="false"
+                                        liveChange="onProjectSearch"
+                                        tokenUpdate="onProjectTokenUpdate"/>
+                                    <Text text="Searching..."
+                                        visible="{filterSugg>/projectSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List id="rep_lst_project"
+                                        width="300px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filterSugg>/projectSuggestions}.length > 0 }"
+                                        items="{filterSugg>/projectSuggestions}"
+                                        class="repSuggestionList">
+                                        <StandardListItem title="{filterSugg>name}" type="Active"
+                                            press="onProjectSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                                <!-- WBS — search-as-you-type -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                    <Label text="WBS No" labelFor="rep_mi_wbs"/>
+                                    <MultiInput id="rep_mi_wbs" width="300px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onWBSSearch"
+                                        tokenUpdate="onWBSTokenUpdate"/>
+                                    <Text text="Searching..."
+                                        visible="{filterSugg>/wbsSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List id="rep_lst_wbs"
+                                        width="300px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filterSugg>/wbsSuggestions}.length > 0 }"
+                                        items="{filterSugg>/wbsSuggestions}"
+                                        class="repSuggestionList">
+                                        <StandardListItem title="{filterSugg>name}" type="Active"
+                                            press="onWBSSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                                <!-- Network — search-as-you-type -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                    <Label text="Network No" labelFor="rep_mi_network"/>
+                                    <MultiInput id="rep_mi_network" width="300px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onNetworkSearch"
+                                        tokenUpdate="onNetworkTokenUpdate"/>
+                                    <Text text="Searching..."
+                                        visible="{filterSugg>/networkSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List id="rep_lst_network"
+                                        width="300px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filterSugg>/networkSuggestions}.length > 0 }"
+                                        items="{filterSugg>/networkSuggestions}"
+                                        class="repSuggestionList">
+                                        <StandardListItem title="{filterSugg>name}" type="Active"
+                                            press="onNetworkSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                                <!-- Activity — search-as-you-type -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                    <Label text="Activity No" labelFor="rep_mi_activity"/>
+                                    <MultiInput id="rep_mi_activity" width="300px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onActivitySearch"
+                                        tokenUpdate="onActivityTokenUpdate"/>
+                                    <Text text="Searching..."
+                                        visible="{filterSugg>/activitySearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List id="rep_lst_activity"
+                                        width="300px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filterSugg>/activitySuggestions}.length > 0 }"
+                                        items="{filterSugg>/activitySuggestions}"
+                                        class="repSuggestionList">
+                                        <StandardListItem title="{filterSugg>name}" type="Active"
+                                            press="onActivitySuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                                <!-- Work Order — search-as-you-type -->
+                                <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                    <Label text="Work Order" labelFor="rep_mi_workorder"/>
+                                    <MultiInput id="rep_mi_workorder" width="300px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onWorkOrderSearch"
+                                        tokenUpdate="onWorkOrderTokenUpdate"/>
+                                    <Text text="Searching..."
+                                        visible="{filterSugg>/workOrderSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List id="rep_lst_workorder"
+                                        width="300px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filterSugg>/workOrderSuggestions}.length > 0 }"
+                                        items="{filterSugg>/workOrderSuggestions}"
+                                        class="repSuggestionList">
+                                        <StandardListItem title="{filterSugg>name}" type="Active"
+                                            press="onWorkOrderSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                            </HBox>
+
+                            <!-- Action Buttons -->
+                            <HBox class="sapUiSmallMarginBottom">
+                                <Button id="rep_btn_apply_filters" text="Execute"
+                                    type="Emphasized" icon="sap-icon://filter"
+                                    press="onApplyFilter"
+                                    enabled="{= ${view>/authChecked} !== true || ${view>/isAuthorized} === true }"/>
+                                <Button id="rep_btn_clear_filters" text="Clear Filter"
+                                    type="Ghost" icon="sap-icon://clear-filter"
+                                    class="sapUiTinyMarginBegin"
+                                    press="onClearFilter"/>
+                            </HBox>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- ===== TABLE PANEL ===== -->
+                <Panel id="rep_panel_table" headerText="Report Data" class="sapUiMediumMarginBottom">
+                    <headerToolbar>
+                        <Toolbar id="rep_tb_table">
+                            <Title text="Records ({view>/recordCount})" level="H3"/>
+                            <ToolbarSpacer/>
+                            <Button id="rep_btn_download" text="Download Excel"
+                                icon="sap-icon://excel-attachment" type="Emphasized"
+                                press="onDownloadReport" tooltip="Download all filtered results"
+                                enabled="{= ${view>/isAuthorized} === true }"/>
+                        </Toolbar>
+                    </headerToolbar>
+                    <content>
+
+                        <!-- EMPTY STATE: no data loaded -->
+                        <VBox id="rep_vbox_empty"
+                            visible="{= !${view>/dataLoaded} }"
+                            class="emptyStateBox"
+                            alignItems="Center">
+                            <!-- Unauthorized state -->
+                            <core:Icon src="sap-icon://locked"
+                                size="3rem" color="#e74c3c"
+                                visible="{= ${view>/authChecked} === true &amp;&amp; ${view>/isAuthorized} === false }"/>
+                            <Title text="Unauthorized"
+                                level="H4" class="sapUiSmallMarginTop"
+                                visible="{= ${view>/authChecked} === true &amp;&amp; ${view>/isAuthorized} === false }"/>
+                            <Text text="You do not have authorization to view this report."
+                                visible="{= ${view>/authChecked} === true &amp;&amp; ${view>/isAuthorized} === false }"/>
+                            <!-- Normal empty state -->
+                            <core:Icon src="sap-icon://filter"
+                                size="3rem" color="#aaaaaa"
+                                visible="{= !(${view>/authChecked} === true &amp;&amp; ${view>/isAuthorized} === false) }"/>
+                            <Title text="No Data Loaded"
+                                level="H4" class="sapUiSmallMarginTop"
+                                visible="{= !(${view>/authChecked} === true &amp;&amp; ${view>/isAuthorized} === false) }"/>
+                            <Text text="Please select your filters and click 'Apply Filter' to load data."
+                                visible="{= !(${view>/authChecked} === true &amp;&amp; ${view>/isAuthorized} === false) }"/>
+                        </VBox>
+
+                        <!-- ==================== REPORT 01 ==================== -->
+                        <!-- MHR 204: allocation empty/NALL/PAR -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_01' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r01" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="S.No"                /></Column>
+                                  
+<Column width="10rem" visible="{= !${view>/isTimesheetData} }">
+    <Text text="Jobsheet No"/>
+</Column>
+                                    <Column width="9rem" ><Text text="Employee No"          /></Column>
+                                    <Column width="16rem"><Text text="Employee Name"         /></Column>
+                                    <Column width="10rem"><Text text="Cost Centr Code"       /></Column>
+                                    <Column width="10rem"><Text text="Skill Set Code"        /></Column>
+                                    <Column width="9rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="18rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="10rem" visible="{= !${view>/isTimesheetData} }"><Text text="Division Code"         /></Column>
+                                    <Column width="16rem" visible="{= !${view>/isTimesheetData} }"><Text text="Division Desc"         /></Column>
+                                    <Column width="11rem"><Text text="Department Code"       /></Column>
+                                    <Column width="18rem"><Text text="Department Description"/></Column>
+                                    <Column width="10rem" visible="{= !${view>/isTimesheetData} }"><Text text="Section Code"          /></Column>
+                                    <Column width="18rem" visible="{= !${view>/isTimesheetData} }"><Text text="Section Description"   /></Column>
+                                    <Column width="7rem" ><Text text="Work Day"              /></Column>
+                                    <Column width="9rem" ><Text text="Clock Date"            /></Column>
+                                    <Column width="14rem"><Text text="Clock In Time"         /></Column>
+                                    <Column width="14rem"><Text text="Clock Out Time"        /></Column>
+                                    <Column width="10rem" visible="{= !${view>/isTimesheetData} }">
+    <Text text="Jobsheet Status"/>
+</Column>
+<Column width="14rem" >
+    <Text text="Allocation"/>
+</Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                         
+<Text text="{JsJobs_no}" visible="{= !${view>/isTimesheetData} }"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{EmpCc_code}"/>          <!-- Cost Centr Code -->
+    <Text text="{EmpSkill_set_code}"/>   <!-- Skill Set Code -->
+    <Text text="{emp_cocode}"/>          <!-- Company Code -->
+    <Text text="{EmpEmp_comp_name}"/>    <!-- Company Desc -->
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{day_js}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <ObjectStatus text="{JsStatus_js}"
+    state="{path:'JsStatus_js', formatter:'.formatStatusState'}"
+    visible="{= ${allocation} === 'FULL' || ${allocation} === 'PAR' }"/>
+<Text text="{path:'allocation', formatter:'.formatAllocationLabel'}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 02 ==================== -->
+                        <!-- MHR 209: allocation FULL/PALL (Approved/Reversed) -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_02' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r02" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="S.No"                 /></Column>
+                                    <Column width="10rem"><Text text="Jobsheet No"/></Column>
+                                    <Column width="9rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="16rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="8rem" ><Text text="Divsn Code"            /></Column>
+                                    <Column width="14rem"><Text text="Divsn Desc"            /></Column>
+                                    <Column width="8rem" ><Text text="Dept Code"             /></Column>
+                                    <Column width="14rem"><Text text="Dept Desc"             /></Column>
+                                    <Column width="8rem" ><Text text="Sectn Code"            /></Column>
+                                    <Column width="14rem"><Text text="Sectn Desc"            /></Column>
+                                    <Column width="10rem"><Text text="Cost Centr Code"       /></Column>
+                                    <Column width="14rem"><Text text="Cost Centr Desc"       /></Column>
+                                    <Column width="9rem" ><Text text="Category Code"         /></Column>
+                                    <Column width="14rem"><Text text="Category Desc"         /></Column>
+                                    <Column width="9rem"><Text text="Project Code"/></Column>
+<Column width="18rem"><Text text="Project Desc"/></Column>
+
+<Column width="14rem"><Text text="WBS Code"/></Column>
+<Column width="20rem"><Text text="WBS Desc"/></Column>
+
+<Column width="9rem"><Text text="Activity Code"/></Column>
+<Column width="18rem"><Text text="Activity Desc"/></Column>
+
+<Column width="13rem"><Text text="Maint. Order Num"/></Column>
+<Column width="20rem"><Text text="Maint. Order Desc"/></Column>
+<Column width="10rem"><Text text="Network No"            /></Column>
+                                    <Column width="9rem" ><Text text="PO Number"             /></Column>
+                                    <Column width="9rem" ><Text text="Clock Date"            /></Column>
+                                    <Column width="9rem" ><Text text="Submit Date"           /></Column>
+                                    <Column width="8rem" ><Text text="Emp Num"               /></Column>
+                                    <Column width="14rem"><Text text="Emp Name"              /></Column>
+                                    <Column width="8rem" ><Text text="Status"                /></Column>
+                                    <Column width="14rem"><Text text="Approved By"/></Column>
+<Column width="10rem"><Text text="Approved Date"/></Column>
+<Column width="10rem"><Text text="Approved Time"/></Column>
+                                   <Column width="9rem"  hAlign="End"><Text text="Normal Hours"    /></Column>
+<Column width="7rem"  hAlign="End"><Text text="Total OT"        /></Column>
+<Column width="6rem"  hAlign="End"><Text text="OT#1.0"          /></Column>
+<Column width="6rem"  hAlign="End"><Text text="OT#1.5"          /></Column>
+<Column width="6rem"  hAlign="End"><Text text="OT#2.0"          /></Column>
+<Column width="6rem"  hAlign="End"><Text text="OT#3.0"          /></Column>
+<Column width="6rem"  hAlign="End"><Text text="OT#4.0"          /></Column>
+<Column width="9rem"  hAlign="End"><Text text="OT Hrs (No OT)"  /></Column>
+<Column width="8rem"  hAlign="End"><Text text="Posted NT"       /></Column>
+<Column width="10rem" hAlign="End"><Text text="Posted Total OT" /></Column>
+<Column width="8rem"  hAlign="End"><Text text="Posted OT 1"     /></Column>
+<Column width="8rem"  hAlign="End"><Text text="Posted OT 1.5"   /></Column>
+<Column width="8rem"  hAlign="End"><Text text="Posted OT 2"     /></Column>
+<Column width="8rem"  hAlign="End"><Text text="Posted OT 3"     /></Column>
+<Column width="8rem"  hAlign="End"><Text text="Posted OT 4"     /></Column>
+<Column width="8rem"  ><Text text="Post To SAP"                 /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{dept_code}"/>
+                                            <Text text="{dept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{cc_code}"/>
+                                            <Text text="{cost_center_nm}"/>
+                                            <Text text="{EmpCategory_code}"/>
+                                            <Text text="{EmpCategory_name}"/>
+                                           <Text text="{JsProj_no}"/>
+<Text text="{JsProj_desc}"/>
+
+<Text text="{JsWbs_no}"/>
+<Text text="{JsWbs_desc}"/>
+
+<Text text="{JsActivity_no}"/>
+<Text text="{JsActivity_desc}"/>
+
+<Text text="{JsWorkorder_no}"/>
+<Text text="{JsWorkorder_desc}"/>
+
+<Text text="{JsNetwork_no}"/>
+                                            <Text text="{JsPo_number}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{JsJs_date}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <ObjectStatus text="{JsStatus_js}"
+                                                state="{path:'JsStatus_js', formatter:'.formatStatusState'}"/>
+                                                <Text text="{ApprovedBy}"/>
+<Text text="{ApprovedDate}"/>
+<Text text="{ApprovedTime}"/>
+                                           <Text text="{parts:[{path:'JsNormal_hrs'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsTotalOt'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt1_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt1_5'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt2_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt3_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt4_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'ot_hrs_non_ot'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsNormal_hrs'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_totalOTCalc'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot1_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot1_5'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot2_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot3_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot4_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<ObjectStatus text="{_postToSap}"
+    state="{= ${_postToSap} === 'Yes' ? 'Success' : 'None'}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 03 ==================== -->
+                        <!-- MHR 241: Pending SRM/PJM Approval -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_03' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r03" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="NO."                   /></Column>
+                                    <Column width="10rem"><Text text="JOBSHEET NO"/></Column>
+                                    <Column width="9rem" ><Text text="EMP NO"                /></Column>
+                                    <Column width="16rem"><Text text="EMP NAME"              /></Column>
+                                    <Column width="8rem" ><Text text="COMP.CODE"             /></Column>
+                                    <Column width="18rem"><Text text="COMP.NAME"             /></Column>
+                                    <Column width="9rem" ><Text text="DEPT.CODE"             /></Column>
+                                    <Column width="16rem"><Text text="DEPT.NAME"             /></Column>
+                                    <Column width="9rem" ><Text text="SECT.CODE"             /></Column>
+                                    <Column width="16rem"><Text text="SECT.NAME"             /></Column>
+                                    <Column width="9rem" ><Text text="Clock Date"            /></Column>
+                                    <Column width="13rem"><Text text="Clock Time In"         /></Column>
+                                    <Column width="13rem"><Text text="Clock Time Out"        /></Column>
+                                    <Column width="11rem"><Text text="SUBMITTED DATE"        /></Column>
+                                    <Column width="9rem"><Text text="PROJ.NO"/></Column>
+<Column width="20rem"><Text text="PROJECT DESC"/></Column>
+
+<Column width="14rem"><Text text="WBS NO"/></Column>
+<Column width="20rem"><Text text="WBS DESC"/></Column>
+
+<Column width="8rem"><Text text="ACT.NO"/></Column>
+<Column width="20rem"><Text text="ACTIVITY DESC"/></Column>
+
+<Column width="12rem"><Text text="WORK ORDER NO"/></Column>
+<Column width="20rem"><Text text="WORK ORDER DESC"/></Column>
+                                    <Column width="10rem"><Text text="NETWORK NO"            /></Column>
+                                    <Column width="8rem" ><Text text="STATUS"                /></Column>
+                                    <Column width="18rem"><Text text="APPROVER 1 [DM]"       /></Column>
+                                    <Column width="18rem"><Text text="ALT APPROVER 1 [DM]"   /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <Text text="{JsJs_date}"/>
+                                           <Text text="{JsProj_no}"/>
+<Text text="{JsProj_desc}"/>
+
+<Text text="{JsWbs_no}"/>
+<Text text="{JsWbs_desc}"/>
+
+<Text text="{JsActivity_no}"/>
+<Text text="{JsActivity_desc}"/>
+
+<Text text="{JsWorkorder_no}"/>
+<Text text="{JsWorkorder_desc}"/>
+                                            <Text text="{JsNetwork_no}"/>
+                                            <ObjectStatus text="Pending" state="Information"/>
+                                            <Text text="{_approver1}"/>
+                                            <Text text="{_altApprover1}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 04 ==================== -->
+                        <!-- Project Work Order Man Hours Report (Posted) -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_04' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r04" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="Serial No"             /></Column>
+                                    <Column width="10rem"><Text text="Jobsheet No"/></Column>
+                                    <Column width="9rem" ><Text text="Employee No"           /></Column>
+                                    <Column width="14rem"><Text text="Employee Name"          /></Column>
+                                    <Column width="8rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="16rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="8rem" ><Text text="Division Code"         /></Column>
+                                    <Column width="14rem"><Text text="Division Desc"         /></Column>
+                                    <Column width="8rem" ><Text text="Dept Code"             /></Column>
+                                    <Column width="14rem"><Text text="Dept Desc"             /></Column>
+                                    <Column width="9rem" ><Text text="Section Code"          /></Column>
+                                    <Column width="14rem"><Text text="Section Desc"          /></Column>
+                                    <Column width="10rem"><Text text="Cost Centre Code"      /></Column>
+                                    <Column width="14rem"><Text text="Cost Centre Desc"      /></Column>
+                                    <Column width="9rem" ><Text text="Category Code"         /></Column>
+                                    <Column width="14rem"><Text text="Category Name"         /></Column>
+                                    <Column width="9rem" ><Text text="Skill Set Code"        /></Column>
+                                    <Column width="7rem" ><Text text="Work Day"              /></Column>
+                                    <Column width="9rem" ><Text text="Clock In Date"         /></Column>
+                                    <Column width="11rem"><Text text="Clock In Time"         /></Column>
+                                    <Column width="11rem"><Text text="Clock Out Time"        /></Column>
+                                    <Column width="9rem" ><Text text="Submitted Date"        /></Column>
+                                    <Column width="9rem"><Text text="Project No"/></Column>
+<Column width="20rem"><Text text="Project Desc"/></Column>
+
+<Column width="14rem"><Text text="WBS No"/></Column>
+<Column width="20rem"><Text text="WBS Desc"/></Column>
+                                    <Column width="10rem"><Text text="Network No"            /></Column>
+                                    <Column width="9rem"><Text text="Activity Code"/></Column>
+<Column width="20rem"><Text text="Activity Desc"/></Column>
+
+<Column width="13rem"><Text text="Maint. Order Num"/></Column>
+<Column width="20rem"><Text text="Maint. Order Desc"/></Column>
+                                    <Column width="9rem" ><Text text="PO Number"             /></Column>
+                                    <Column width="9rem" ><Text text="Project Time In"       /></Column>
+                                    <Column width="9rem" ><Text text="Project Time Out"      /></Column>
+                                    <Column width="9rem"  hAlign="End"><Text text="Normal Hours"    /></Column>
+                                    <Column width="7rem"  hAlign="End"><Text text="Total OT"        /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#1.0"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#1.5"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#2.0"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#3.0"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#4.0"           /></Column>
+                                    <Column width="9rem"  hAlign="End"><Text text="OT Hrs (No OT)"   /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted NT"        /></Column>
+                                    <Column width="10rem" hAlign="End"><Text text="Posted Total OT"  /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 1"      /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 1.5"    /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 2"      /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 3"      /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 4"      /></Column>
+                                    <Column width="14rem"><Text text="Approved By"/></Column>
+<Column width="10rem"><Text text="Approved Date"/></Column>
+<Column width="10rem"><Text text="Approved Time"/></Column>
+<Column width="10rem"><Text text="Jobsheet Status"/></Column>
+                                    <Column width="8rem" ><Text text="SAP Status"            /></Column>
+                                    <Column width="10rem">
+    <Text text="Posted Date"/>
+</Column>
+                                    <Column width="12rem"><Text text="SAP Document No"       /></Column>
+                                    <Column width="20rem"><Text text="SAP Error Message"     /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{EmpCc_code}"/>
+                                            <Text text="{EmpCc_name}"/>
+                                            <Text text="{EmpCategory_code}"/>
+                                            <Text text="{EmpCategory_name}"/>
+                                            <Text text="{EmpSkill_set_code}"/>
+                                            <Text text="{day_js}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <Text text="{JsJs_date}"/>
+                                            <Text text="{JsProj_no}"/>
+<Text text="{JsProj_desc}"/>
+
+<Text text="{JsWbs_no}"/>
+<Text text="{JsWbs_desc}"/>
+                                            <Text text="{JsNetwork_no}"/>
+                                            <Text text="{JsActivity_no}"/>
+<Text text="{JsActivity_desc}"/>
+
+<Text text="{JsWorkorder_no}"/>
+<Text text="{JsWorkorder_desc}"/>
+                                            <Text text="{JsPo_number}"/>
+                                            <Text text="{JsTimefrom}"/>
+                                            <Text text="{JsTimeto}"/>
+                                           <Text text="{parts:[{path:'JsNormal_hrs'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsTotalOt'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt1_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt1_5'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt2_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt3_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt4_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'ot_hrs_non_ot'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsNormal_hrs'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_totalOTCalc'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot1_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot1_5'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot2_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot3_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot4_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+                                            <Text text="{ApprovedBy}"/>
+<Text text="{ApprovedDate}"/>
+<Text text="{ApprovedTime}"/>
+<ObjectStatus text="{JsStatus_js}"
+    state="{path:'JsStatus_js', formatter:'.formatStatusState'}"/>
+
+                                            <ObjectStatus text="{JsSap_status}"
+                                                state="{path:'JsSap_status', formatter:'.formatStatusState'}"/>
+                                                <Text text="{ApprovedDate}"/>
+                                            <Text text="{JsSap_doc}"/>
+                                            <Text text="{JsReason}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 05 ==================== -->
+                        <!-- Pending for Approval &amp; Rejection Report -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_05' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r05" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="Serial No"             /></Column>
+                                    <Column width="10rem"><Text text="Jobsheet No"/></Column>
+                                    <Column width="9rem" ><Text text="Employee No"           /></Column>
+                                    <Column width="14rem"><Text text="Employee Name"          /></Column>
+                                    <Column width="8rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="16rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="8rem" ><Text text="Division Code"         /></Column>
+                                    <Column width="14rem"><Text text="Division Desc"         /></Column>
+                                    <Column width="8rem" ><Text text="Dept Code"             /></Column>
+                                    <Column width="14rem"><Text text="Dept Desc"             /></Column>
+                                    <Column width="9rem" ><Text text="Section Code"          /></Column>
+                                    <Column width="14rem"><Text text="Section Desc"          /></Column>
+                                    <Column width="10rem"><Text text="Cost Centre Code"      /></Column>
+                                    <Column width="14rem"><Text text="Cost Centre Desc"      /></Column>
+                                    <Column width="9rem" ><Text text="Category Code"         /></Column>
+                                    <Column width="14rem"><Text text="Category Name"         /></Column>
+                                    <Column width="9rem" ><Text text="Skill Set Code"        /></Column>
+                                    <Column width="7rem" ><Text text="Work Day"              /></Column>
+                                    <Column width="9rem" ><Text text="Clock In Date"         /></Column>
+                                    <Column width="11rem"><Text text="Clock In Time"         /></Column>
+                                    <Column width="11rem"><Text text="Clock Out Time"        /></Column>
+                                    <Column width="9rem" ><Text text="Submitted Date"        /></Column>
+                                    <Column width="9rem" ><Text text="Project No"            /></Column>
+                                    <Column width="14rem"><Text text="WBS No"                /></Column>
+                                    <Column width="10rem"><Text text="Network No"            /></Column>
+                                    <Column width="9rem" ><Text text="Activity Code"         /></Column>
+                                    <Column width="13rem"><Text text="Maint. Order Num"      /></Column>
+                                    <Column width="9rem" ><Text text="PO Number"             /></Column>
+                                    <Column width="9rem" ><Text text="Project Time In"       /></Column>
+                                    <Column width="9rem" ><Text text="Project Time Out"      /></Column>
+                                    <Column width="8rem" ><Text text="STATUS"                /></Column>
+                                    <Column width="18rem"><Text text="APPROVER 1 [DM]"       /></Column>
+                                    <Column width="18rem"><Text text="ALT APPROVER 1 [DM]"   /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{EmpCc_code}"/>
+                                            <Text text="{EmpCc_name}"/>
+                                            <Text text="{EmpCategory_code}"/>
+                                            <Text text="{EmpCategory_name}"/>
+                                            <Text text="{EmpSkill_set_code}"/>
+                                            <Text text="{day_js}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <Text text="{JsJs_date}"/>
+                                            <Text text="{JsProj_no}"/>
+                                            <Text text="{JsWbs_no}"/>
+                                            <Text text="{JsNetwork_no}"/>
+                                            <Text text="{JsActivity_no}"/>
+                                            <Text text="{JsWorkorder_no}"/>
+                                            <Text text="{JsPo_number}"/>
+                                            <Text text="{JsTimefrom}"/>
+                                            <Text text="{JsTimeto}"/>
+                                            <ObjectStatus text="{JsStatus_js}"
+                                                state="{path:'JsStatus_js', formatter:'.formatStatusState'}"/>
+                                            <Text text="{_approver1}"/>
+                                            <Text text="{_altApprover1}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 06 ==================== -->
+                        <!-- Pending for Approval -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_06' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r06" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="Serial No"             /></Column>
+                                    <Column width="10rem"><Text text="Jobsheet No"/></Column>
+                                    <Column width="9rem" ><Text text="Employee No"           /></Column>
+                                    <Column width="14rem"><Text text="Employee Name"          /></Column>
+                                    <Column width="8rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="16rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="8rem" ><Text text="Division Code"         /></Column>
+                                    <Column width="14rem"><Text text="Division Desc"         /></Column>
+                                    <Column width="8rem" ><Text text="Dept Code"             /></Column>
+                                    <Column width="14rem"><Text text="Dept Desc"             /></Column>
+                                    <Column width="9rem" ><Text text="Section Code"          /></Column>
+                                    <Column width="14rem"><Text text="Section Desc"          /></Column>
+                                    <Column width="10rem"><Text text="Cost Centre Code"      /></Column>
+                                    <Column width="14rem"><Text text="Cost Centre Desc"      /></Column>
+                                    <Column width="9rem" ><Text text="Category Code"         /></Column>
+                                    <Column width="14rem"><Text text="Category Name"         /></Column>
+                                    <Column width="9rem" ><Text text="Skill Set Code"        /></Column>
+                                    <Column width="7rem" ><Text text="Work Day"              /></Column>
+                                    <Column width="9rem" ><Text text="Clock In Date"         /></Column>
+                                    <Column width="11rem"><Text text="Clock In Time"         /></Column>
+                                    <Column width="11rem"><Text text="Clock Out Time"        /></Column>
+                                    <Column width="9rem" ><Text text="Submitted Date"        /></Column>
+                                    <Column width="9rem" ><Text text="Project No"            /></Column>
+                                    <Column width="14rem"><Text text="WBS No"                /></Column>
+                                    <Column width="10rem"><Text text="Network No"            /></Column>
+                                    <Column width="9rem" ><Text text="Activity Code"         /></Column>
+                                    <Column width="13rem"><Text text="Maint. Order Num"      /></Column>
+                                    <Column width="9rem" ><Text text="PO Number"             /></Column>
+                                    <Column width="9rem" ><Text text="Project Time In"       /></Column>
+                                    <Column width="9rem" ><Text text="Project Time Out"      /></Column>
+                                    <Column width="8rem" ><Text text="STATUS"                /></Column>
+                                    <Column width="18rem"><Text text="APPROVER 1 [DM]"       /></Column>
+                                    <Column width="18rem"><Text text="ALT APPROVER 1 [DM]"   /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{EmpCc_code}"/>
+                                            <Text text="{EmpCc_name}"/>
+                                            <Text text="{EmpCategory_code}"/>
+                                            <Text text="{EmpCategory_name}"/>
+                                            <Text text="{EmpSkill_set_code}"/>
+                                            <Text text="{day_js}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <Text text="{JsJs_date}"/>
+                                            <Text text="{JsProj_no}"/>
+                                            <Text text="{JsWbs_no}"/>
+                                            <Text text="{JsNetwork_no}"/>
+                                            <Text text="{JsActivity_no}"/>
+                                            <Text text="{JsWorkorder_no}"/>
+                                            <Text text="{JsPo_number}"/>
+                                            <Text text="{JsTimefrom}"/>
+                                            <Text text="{JsTimeto}"/>
+                                            <ObjectStatus text="{JsStatus_js}"
+                                                state="{path:'JsStatus_js', formatter:'.formatStatusState'}"/>
+                                            <Text text="{_approver1}"/>
+                                            <Text text="{_altApprover1}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 07 ==================== -->
+                        <!-- Pending for Submission (Draft) -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_07' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r07" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="Serial No"             /></Column>
+                                    <Column width="10rem"><Text text="Jobsheet No"/></Column>
+                                    <Column width="9rem" ><Text text="Employee No"           /></Column>
+                                    <Column width="14rem"><Text text="Employee Name"          /></Column>
+                                    <Column width="8rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="16rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="8rem" ><Text text="Division Code"         /></Column>
+                                    <Column width="14rem"><Text text="Division Desc"         /></Column>
+                                    <Column width="8rem" ><Text text="Dept Code"             /></Column>
+                                    <Column width="14rem"><Text text="Dept Desc"             /></Column>
+                                    <Column width="9rem" ><Text text="Section Code"          /></Column>
+                                    <Column width="14rem"><Text text="Section Desc"          /></Column>
+                                    <Column width="10rem"><Text text="Cost Centre Code"      /></Column>
+                                    <Column width="14rem"><Text text="Cost Centre Desc"      /></Column>
+                                    <Column width="9rem" ><Text text="Category Code"         /></Column>
+                                    <Column width="14rem"><Text text="Category Name"         /></Column>
+                                    <Column width="9rem" ><Text text="Skill Set Code"        /></Column>
+                                    <Column width="7rem" ><Text text="Work Day"              /></Column>
+                                    <Column width="9rem" ><Text text="Clock In Date"         /></Column>
+                                    <Column width="11rem"><Text text="Clock In Time"         /></Column>
+                                    <Column width="11rem"><Text text="Clock Out Time"        /></Column>
+                                    <Column width="9rem" ><Text text="Submitted Date"        /></Column>
+                                    <Column width="9rem" ><Text text="Project No"            /></Column>
+                                    <Column width="14rem"><Text text="WBS No"                /></Column>
+                                    <Column width="10rem"><Text text="Network No"            /></Column>
+                                    <Column width="9rem" ><Text text="Activity Code"         /></Column>
+                                    <Column width="13rem"><Text text="Maint. Order Num"      /></Column>
+                                    <Column width="9rem" ><Text text="PO Number"             /></Column>
+                                    <Column width="9rem" ><Text text="Project Time In"       /></Column>
+                                    <Column width="9rem" ><Text text="Project Time Out"      /></Column>
+                                    <Column width="8rem" ><Text text="STATUS"                /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{EmpCc_code}"/>
+                                            <Text text="{EmpCc_name}"/>
+                                            <Text text="{EmpCategory_code}"/>
+                                            <Text text="{EmpCategory_name}"/>
+                                            <Text text="{EmpSkill_set_code}"/>
+                                            <Text text="{day_js}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <Text text="{JsJs_date}"/>
+                                            <Text text="{JsProj_no}"/>
+                                            <Text text="{JsWbs_no}"/>
+                                            <Text text="{JsNetwork_no}"/>
+                                            <Text text="{JsActivity_no}"/>
+                                            <Text text="{JsWorkorder_no}"/>
+                                            <Text text="{JsPo_number}"/>
+                                            <Text text="{JsTimefrom}"/>
+                                            <Text text="{JsTimeto}"/>
+                                            <ObjectStatus text="{JsStatus_js}"
+                                                state="{path:'JsStatus_js', formatter:'.formatStatusState'}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 08 ==================== -->
+                        <!-- Returned Jobsheet -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_08' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r08" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="Serial No"             /></Column>
+                                    <Column width="10rem"><Text text="Jobsheet No"/></Column>
+                                    <Column width="9rem" ><Text text="Employee No"           /></Column>
+                                    <Column width="14rem"><Text text="Employee Name"          /></Column>
+                                    <Column width="8rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="16rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="8rem" ><Text text="Division Code"         /></Column>
+                                    <Column width="14rem"><Text text="Division Desc"         /></Column>
+                                    <Column width="8rem" ><Text text="Dept Code"             /></Column>
+                                    <Column width="14rem"><Text text="Dept Desc"             /></Column>
+                                    <Column width="9rem" ><Text text="Section Code"          /></Column>
+                                    <Column width="14rem"><Text text="Section Desc"          /></Column>
+                                    <Column width="10rem"><Text text="Cost Centre Code"      /></Column>
+                                    <Column width="14rem"><Text text="Cost Centre Desc"      /></Column>
+                                    <Column width="9rem" ><Text text="Category Code"         /></Column>
+                                    <Column width="14rem"><Text text="Category Name"         /></Column>
+                                    <Column width="9rem" ><Text text="Skill Set Code"        /></Column>
+                                    <Column width="7rem" ><Text text="Work Day"              /></Column>
+                                    <Column width="9rem" ><Text text="Clock In Date"         /></Column>
+                                    <Column width="11rem"><Text text="Clock In Time"         /></Column>
+                                    <Column width="11rem"><Text text="Clock Out Time"        /></Column>
+                                    <Column width="9rem" ><Text text="Submitted Date"        /></Column>
+                                    <Column width="9rem" ><Text text="Project No"            /></Column>
+                                    <Column width="14rem"><Text text="WBS No"                /></Column>
+                                    <Column width="10rem"><Text text="Network No"            /></Column>
+                                    <Column width="9rem" ><Text text="Activity Code"         /></Column>
+                                    <Column width="13rem"><Text text="Maint. Order Num"      /></Column>
+                                    <Column width="9rem" ><Text text="PO Number"             /></Column>
+                                    <Column width="9rem" ><Text text="Project Time In"       /></Column>
+                                    <Column width="9rem" ><Text text="Project Time Out"      /></Column>
+                                    <Column width="8rem" ><Text text="STATUS"                /></Column>
+                                    <Column width="18rem"><Text text="APPROVER 1 [DM]"       /></Column>
+                                    <Column width="18rem"><Text text="ALT APPROVER 1 [DM]"   /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{EmpCc_code}"/>
+                                            <Text text="{EmpCc_name}"/>
+                                            <Text text="{EmpCategory_code}"/>
+                                            <Text text="{EmpCategory_name}"/>
+                                            <Text text="{EmpSkill_set_code}"/>
+                                            <Text text="{day_js}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <Text text="{JsJs_date}"/>
+                                            <Text text="{JsProj_no}"/>
+                                            <Text text="{JsWbs_no}"/>
+                                            <Text text="{JsNetwork_no}"/>
+                                            <Text text="{JsActivity_no}"/>
+                                            <Text text="{JsWorkorder_no}"/>
+                                            <Text text="{JsPo_number}"/>
+                                            <Text text="{JsTimefrom}"/>
+                                            <Text text="{JsTimeto}"/>
+                                            <ObjectStatus text="{JsStatus_js}"
+                                                state="{path:'JsStatus_js', formatter:'.formatStatusState'}"/>
+                                            <Text text="{_approver1}"/>
+                                            <Text text="{_altApprover1}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ==================== REPORT 09 ==================== -->
+                        <!-- SAP Posting Failed and Posted -->
+                        <ScrollContainer
+                            visible="{= ${view>/dataLoaded} &amp;&amp; ${user>/role} === 'PAX_JS_REPORT_JS_09' }"
+                            width="100%" horizontal="true">
+                            <Table id="rep_table_r09" width="auto"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                items="{/tableRecords}"
+                                noDataText="No records found">
+                                <columns>
+                                    <Column width="4rem" ><Text text="Serial No"             /></Column>
+                                    <Column width="10rem"><Text text="Jobsheet No"/></Column>
+                                    <Column width="9rem" ><Text text="Employee No"           /></Column>
+                                    <Column width="14rem"><Text text="Employee Name"          /></Column>
+                                    <Column width="8rem" ><Text text="Company Code"          /></Column>
+                                    <Column width="16rem"><Text text="Company Desc"          /></Column>
+                                    <Column width="8rem" ><Text text="Division Code"         /></Column>
+                                    <Column width="14rem"><Text text="Division Desc"         /></Column>
+                                    <Column width="8rem" ><Text text="Dept Code"             /></Column>
+                                    <Column width="14rem"><Text text="Dept Desc"             /></Column>
+                                    <Column width="9rem" ><Text text="Section Code"          /></Column>
+                                    <Column width="14rem"><Text text="Section Desc"          /></Column>
+                                    <Column width="10rem"><Text text="Cost Centre Code"      /></Column>
+                                    <Column width="14rem"><Text text="Cost Centre Desc"      /></Column>
+                                    <Column width="9rem" ><Text text="Category Code"         /></Column>
+                                    <Column width="14rem"><Text text="Category Name"         /></Column>
+                                    <Column width="9rem" ><Text text="Skill Set Code"        /></Column>
+                                    <Column width="7rem" ><Text text="Work Day"              /></Column>
+                                    <Column width="9rem" ><Text text="Clock In Date"         /></Column>
+                                    <Column width="11rem"><Text text="Clock In Time"         /></Column>
+                                    <Column width="11rem"><Text text="Clock Out Time"        /></Column>
+                                    <Column width="9rem" ><Text text="Submitted Date"        /></Column>
+                                    <Column width="9rem" ><Text text="Project No"            /></Column>
+                                    <Column width="14rem"><Text text="WBS No"                /></Column>
+                                    <Column width="10rem"><Text text="Network No"            /></Column>
+                                    <Column width="9rem" ><Text text="Activity Code"         /></Column>
+                                    <Column width="13rem"><Text text="Maint. Order Num"      /></Column>
+                                    <Column width="9rem" ><Text text="PO Number"             /></Column>
+                                    <Column width="9rem" ><Text text="Project Time In"       /></Column>
+                                    <Column width="9rem" ><Text text="Project Time Out"      /></Column>
+                                    <Column width="9rem"  hAlign="End"><Text text="Normal Hours"    /></Column>
+                                    <Column width="7rem"  hAlign="End"><Text text="Total OT"        /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#1.0"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#1.5"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#2.0"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#3.0"           /></Column>
+                                    <Column width="6rem"  hAlign="End"><Text text="OT#4.0"           /></Column>
+                                    <Column width="9rem"  hAlign="End"><Text text="OT Hrs (No OT)"   /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted NT"        /></Column>
+                                    <Column width="10rem" hAlign="End"><Text text="Posted Total OT"  /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 1"      /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 1.5"    /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 2"      /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 3"      /></Column>
+                                    <Column width="8rem"  hAlign="End"><Text text="Posted OT 4"      /></Column>
+                                    <Column width="14rem"><Text text="Approved By"/></Column>
+<Column width="10rem"><Text text="Approved Date"/></Column>
+<Column width="10rem"><Text text="Approved Time"/></Column>
+                                    <Column width="8rem" ><Text text="SAP Status"            /></Column>
+                                    <Column width="10rem">
+    <Text text="Posted Date"/>
+</Column>
+                                    <Column width="12rem"><Text text="SAP Document No"       /></Column>
+                                    <Column width="20rem"><Text text="SAP Error Message"     /></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Inactive">
+                                        <cells>
+                                            <Text text="{path:'_idx', formatter:'.formatSNo'}"/>
+                                            <Text text="{JsJobs_no}"/>
+                                            <Text text="{EmpEmp_no}"/>
+                                            <Text text="{EmpEmp_name}"/>
+                                            <Text text="{emp_cocode}"/>
+                                            <Text text="{EmpEmp_comp_name}"/>
+                                            <Text text="{EmpDivision_code}"/>
+                                            <Text text="{EmpDivision_name}"/>
+                                            <Text text="{EmpDept_code}"/>
+                                            <Text text="{EmpDept_name}"/>
+                                            <Text text="{EmpSec_code}"/>
+                                            <Text text="{EmpSec_name}"/>
+                                            <Text text="{EmpCc_code}"/>
+                                            <Text text="{EmpCc_name}"/>
+                                            <Text text="{EmpCategory_code}"/>
+                                            <Text text="{EmpCategory_name}"/>
+                                            <Text text="{EmpSkill_set_code}"/>
+                                            <Text text="{day_js}"/>
+                                            <Text text="{clock_date}"/>
+                                            <Text text="{time_in}"/>
+                                            <Text text="{time_out}"/>
+                                            <Text text="{JsJs_date}"/>
+                                            <Text text="{JsProj_no}"/>
+                                            <Text text="{JsWbs_no}"/>
+                                            <Text text="{JsNetwork_no}"/>
+                                            <Text text="{JsActivity_no}"/>
+                                            <Text text="{JsWorkorder_no}"/>
+                                            <Text text="{JsPo_number}"/>
+                                            <Text text="{JsTimefrom}"/>
+                                            <Text text="{JsTimeto}"/>
+                                            <Text text="{parts:[{path:'JsNormal_hrs'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsTotalOt'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt1_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt1_5'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt2_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt3_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsOt4_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'ot_hrs_non_ot'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'JsNormal_hrs'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_totalOTCalc'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot1_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot1_5'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot2_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot3_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+<Text text="{parts:[{path:'_psap_ot4_0'},{path:'JsStatus_js'}], formatter:'.formatOTValue'}"/>
+                                            <Text text="{ApprovedBy}"/>
+<Text text="{ApprovedDate}"/>
+<Text text="{ApprovedTime}"/>
+                                            <ObjectStatus text="{JsSap_status}"
+                                                state="{path:'JsSap_status', formatter:'.formatStatusState'}"/>
+                                                <Text text="{ApprovedDate}"/>
+                                            <Text text="{JsSap_doc}"/>
+                                            <Text text="{JsReason}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- ===== PAGINATION TOOLBAR ===== -->
+                        <Toolbar id="rep_pagination_toolbar" class="sapUiSmallMarginTop"
+                            visible="{view>/dataLoaded}">
+                            <ToolbarSpacer/>
+                            <Label text="Items per page:"/>
+                            <Select id="rep_items_per_page"
+                                selectedKey="{pagination>/itemsPerPage}"
+                                change="onItemsPerPageChange"
+                                width="75px">
+                                <core:Item key="10"  text="10"/>
+                                <core:Item key="25"  text="25"/>
+                                <core:Item key="50"  text="50"/>
+                                <core:Item key="100" text="100"/>
+                            </Select>
+                            <ToolbarSpacer/>
+                            <Label text="{= 'Page ' + ${pagination>/currentPage} + ' of ' + ${pagination>/totalPages} + '  (' + ${pagination>/totalItems} + ' items)'}"/>
+                            <ToolbarSpacer/>
+                            <Button id="rep_btn_first_page"
+                                icon="sap-icon://close-command-field"
+                                tooltip="First Page" press="onFirstPage"
+                                enabled="{= ${pagination>/currentPage} > 1 }"/>
+                            <Button id="rep_btn_prev_page"
+                                icon="sap-icon://navigation-left-arrow"
+                                tooltip="Previous Page" press="onPreviousPage"
+                                enabled="{= ${pagination>/currentPage} > 1 }"/>
+                            <Input id="rep_input_page_number"
+                                value="{pagination>/currentPage}"
+                                width="60px" textAlign="Center" type="Number"
+                                change="onPageNumberChange"/>
+                            <Button id="rep_btn_next_page"
+                                icon="sap-icon://navigation-right-arrow"
+                                tooltip="Next Page" press="onNextPage"
+                                enabled="{= ${pagination>/currentPage} &lt; ${pagination>/totalPages} }"/>
+                            <Button id="rep_btn_last_page"
+                                icon="sap-icon://open-command-field"
+                                tooltip="Last Page" press="onLastPage"
+                                enabled="{= ${pagination>/currentPage} &lt; ${pagination>/totalPages} }"/>
+                            <ToolbarSpacer/>
+                        </Toolbar>
+
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

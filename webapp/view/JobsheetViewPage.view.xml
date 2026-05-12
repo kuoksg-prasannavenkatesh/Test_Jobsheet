@@ -1,0 +1,199 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    controllerName="kuokjobsheet.controller.JobsheetViewPage">
+
+    <Page id="JobsheetViewPage" enableScrolling="true" showNavButton="true" navButtonPress="onNavBack">
+
+        <customHeader>
+            <Bar class="sapMPageHeader">
+                <contentLeft>
+                    <Button icon="sap-icon://nav-back" press="onNavBack" type="Transparent"/>
+                </contentLeft>
+                <contentMiddle>
+                    <Title text="Jobsheet View" level="H2"/>
+                </contentMiddle>
+                <contentRight> 
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </contentRight> 
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox id="mainContainer" class="sapUiSmallMargin" style="padding-bottom:6rem;">
+
+                <Panel
+                    id="viewEmployeeInfoPanel"
+                    headerText="Employee Information"
+                    class="sapUiMediumMarginBottom">
+
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+                            
+                            <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom"> 
+                                <VBox width="33%">
+                                    <Label text="Emp Number" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/timesheetData/employeeNo}"/>
+                                </VBox>
+                                <VBox width="33%">
+                                    <Label text="Emp Name" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/viewData/employeeName}"/>
+                                </VBox>
+                                <VBox width="33%">
+                                    <Label text="Department" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/timesheetData/departmentCode}"/>
+                                </VBox>
+                            </HBox>
+
+                            <Table
+                                id="employeeTimeTable"
+                                inset="false"
+                                growing="false"
+                                growingScrollToLoad="false"
+                                mode="None"
+                                showSeparators="All"
+                                fixedLayout="false"
+                                backgroundDesign="Translucent"
+                                class="sapUiSizeCompact sapUiSmallMarginTop">
+                                
+                                <headerToolbar>
+                                    <OverflowToolbar design="Transparent">
+                                        <Title text="Timesheet Details" level="H5"/>
+                                        <ToolbarSpacer/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+
+                                <columns>
+                                    <Column hAlign="Center" vAlign="Middle" width="10rem">
+                                        <header><Label text="Date" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header><Label text="Day" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header><Label text="Leave" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12rem">
+                                        <header><Label text="Time In" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12rem">
+                                        <header><Label text="Time Out" design="Bold"/></header>
+                                    </Column>
+                                    <!-- ✅ MOVED: Normal Hrs now after Time Out -->
+                                    <Column hAlign="Center" vAlign="Middle" width="9rem">
+                                        <header><Label text="Normal Hrs" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header><Label text="OT 1.0 (Hrs)" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header><Label text="OT 1.5 (Hrs)" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header><Label text="OT 2.0 (Hrs)" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header><Label text="OT 3.0 (Hrs)" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header><Label text="OT 4.0 (Hrs)" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12rem">
+                                        <header><Label text="OT Hours (No OT)" design="Bold"/></header>
+                                    </Column>
+                                    <!-- ✅ MOVED: Work Through now at end -->
+                                    <Column hAlign="Center" vAlign="Middle" width="10rem">
+                                        <header><Label text="Work Through" design="Bold"/></header>
+                                    </Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem vAlign="Middle" type="Inactive">
+                                        <cells>
+                                            <Text text="{/timesheetData/clockDate}" wrapping="false"/>
+                                            <Text text="{/timesheetData/day}" wrapping="false"/>
+                                            <Text text="{/timesheetData/leave}" wrapping="false"/>
+                                            <Text text="{/timesheetData/timeIn}" wrapping="false"/>
+                                            <Text text="{/timesheetData/timeOut}" wrapping="false"/>
+                                            <!-- ✅ MOVED: Normal Hrs cell now after Time Out -->
+                                            <ObjectNumber number="{= ${/timesheetData/normalHrs} || '0.0' }" emphasized="false"/>
+                                            <!-- OT 1.0 -->
+                                            <ObjectNumber number="{= ${/timesheetData/ot1} || '0.0' }" emphasized="false"/>
+                                            <!-- OT 1.5 -->
+                                            <ObjectNumber number="{= ${/timesheetData/ot1_5} || '0.0' }" emphasized="false"/>
+                                            <!-- OT 2.0 -->
+                                            <ObjectNumber number="{= ${/timesheetData/ot2} || '0.0' }" emphasized="false"/>
+                                            <!-- OT 3.0 -->
+                                            <ObjectNumber number="{= ${/timesheetData/ot3} || '0.0' }" emphasized="false"/>
+                                            <!-- OT 4.0 -->
+                                            <ObjectNumber number="{= ${/timesheetData/ot4} || '0.0' }" emphasized="false"/>
+                                            <!-- OT Hours (No OT) -->
+                                            <ObjectNumber number="{= ${/timesheetData/otHrsNonOt} || '0.0' }" emphasized="false"/>
+                                            <!-- ✅ MOVED: Work Through cell now at end -->
+                                            <Text text="{/timesheetData/workThrough}" wrapping="false"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <Panel headerText="Jobsheet Information"
+                       expandable="true" expanded="true" backgroundDesign="Solid"
+                       class="customPanel sapUiSmallMarginTopBottom">
+
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="Jobsheet Details"/>
+                            <ToolbarSpacer/>
+                        </Toolbar>
+                    </headerToolbar>
+
+                    <content>
+                        <Table class="customTable sapUiMediumMarginTopBottom sapUiSizeCompact">
+                            <columns>
+                                <Column width="14rem"><Text text="Jobsheet Number"/></Column>
+                                <Column width="14rem"><Text text="Status"/></Column>
+                                <Column width="10rem"><Text text="Time From"/></Column>
+                                <Column width="10rem"><Text text="Time To"/></Column>
+                                <Column width="8rem"><Text text="Duration"/></Column>
+                                <Column width="12rem"><Text text="Assignment Type"/></Column>
+                                <Column width="14rem"><Text text="Project No"/></Column>
+                                <Column width="14rem"><Text text="WBS No"/></Column>
+                                <Column width="14rem"><Text text="Network No"/></Column>
+                                <Column width="14rem"><Text text="Activity No"/></Column>
+                                <Column width="14rem"><Text text="Work Order"/></Column>
+                            </columns> 
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells> 
+                                        <Text text="{/viewData/jobsheetNumber}"/>
+                                        <ObjectStatus
+                                            id="objStatus"
+                                            text="{ path: '/viewData/status', formatter: '.formatStatusText' }"
+                                            state="{ path: '/viewData/status', formatter: '.formatStatusState' }"/>
+                                        <Text text="{/viewData/timeFrom}"/>
+                                        <Text text="{/viewData/timeTo}"/>
+                                        <Text text="{/viewData/duration}"/>
+                                        <Text text="{/viewData/assignmentType}"/>
+                                        <Text text="{/viewData/projectNo}"/>
+                                        <Text text="{/viewData/wBSNo}"/>
+                                        <Text text="{/viewData/networkNo}"/>
+                                        <Text text="{/viewData/activityNo}"/>
+                                        <Text text="{/viewData/workOrderNo}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+
+    </Page>
+</mvc:View>

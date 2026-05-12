@@ -1,0 +1,573 @@
+<mvc:View
+    id="createJobsheetView"
+    controllerName="kuokjobsheet.controller.CreateJobsheet"
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:form="sap.ui.layout.form" 
+    xmlns:core="sap.ui.core"
+    xmlns:html="http://www.w3.org/1999/xhtml">
+ 
+    <html:style>
+        /* Employee Time Table Styling */
+        #employeeTimeTable .sapMListTblCell {
+            padding: 0.75rem !important;
+            border-right: 1px solid #e0e0e0 !important;
+        }
+        
+        #employeeTimeTable .sapMListTblHeaderCell {
+            padding: 0.75rem !important;
+            background-color: #f5f5f5 !important;
+            border-right: 1px solid #e0e0e0 !important;
+            font-weight: bold !important;
+        }
+        
+        #employeeTimeTable .sapMListTblCell:last-child,
+        #employeeTimeTable .sapMListTblHeaderCell:last-child {
+            border-right: none !important;
+        }
+        
+        #employeeTimeTable table {
+            border: 1px solid #d9d9d9 !important;
+            border-collapse: collapse;
+        }
+        
+        #employeeTimeTable tbody tr {
+            height: 2.75rem;
+        }
+        
+        #employeeTimeTable tbody tr:hover {
+            background-color: #f9f9f9 !important;
+        }
+    </html:style>
+
+    <Page id="cjPage" showHeader="true" busy="{/isLoading}" busyIndicatorDelay="0">
+
+        <customHeader>
+            <Bar id="cjBar" class="sapMPageHeader">
+                <contentLeft>
+                    <Title id="cjTitle" text="Create Jobsheet" level="H2"/>
+                </contentLeft> 
+
+                <contentRight>
+                    <Button
+                        id="navBackBtn"
+                        icon="sap-icon://nav-back"
+                        press="onNavBack"
+                        type="Ghost"
+                    />
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox id="cjMainVBox" class="sapUiSmallMargin"> 
+
+                <!-- ================= Employee Info ================= -->
+                <Panel
+                    id="cjEmployeeInfoPanel"
+                    headerText="Employee Information"
+                    class="sapUiMediumMarginBottom">
+
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+                             
+                            <!-- Header Row with 3 columns -->
+                            <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
+                                <VBox width="33%">
+                                    <Label text="Emp Number" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/selectedTimesheet/employeeNo}"/>
+                                </VBox>
+                                
+                                <VBox width="33%">
+                                    <Label text="Emp Name" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/selectedTimesheet/employeeName}"/>
+                                </VBox> 
+                                
+                                <VBox width="33%"> 
+                                    <Label text="Department" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/selectedTimesheet/departmentCode}"/>
+                                </VBox>
+                            </HBox>
+
+                            <!-- Time Details Table -->
+                            <Table
+                                id="employeeTimeTable"
+                                inset="false"
+                                growing="false"
+                                growingScrollToLoad="false"
+                                mode="None"
+                                showSeparators="All"
+                                fixedLayout="false"
+                                backgroundDesign="Translucent"
+                                class="sapUiSizeCompact sapUiSmallMarginTop">
+                                
+                                <headerToolbar>
+                                    <OverflowToolbar design="Transparent">
+                                        <Title text="Timesheet Details" level="H5"/>
+                                        <ToolbarSpacer/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+
+                                <columns>
+                                    <Column hAlign="Center" vAlign="Middle" width="10rem">
+                                        <header>
+                                            <Label text="Date" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header>
+                                            <Label text="Day" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header>
+                                            <Label text="Leave" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12rem">
+                                        <header>
+                                            <Label text="Time In" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12rem">
+                                        <header>
+                                            <Label text="Time Out" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="9rem">
+                                        <header>
+                                            <Label text="Normal Hrs" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header>
+                                            <Label text="OT 1.0 (Hrs)" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header>
+                                            <Label text="OT 1.5 (Hrs)" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header>
+                                            <Label text="OT 2.0 (Hrs)" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header>
+                                            <Label text="OT 3.0 (Hrs)" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8rem">
+                                        <header>
+                                            <Label text="OT 4.0 (Hrs)" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12rem">
+                                        <header>
+                                            <Label text="OT Hours (No OT)" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="10rem">
+                                        <header>
+                                            <Label text="Work Through" design="Bold"/>
+                                        </header>
+                                    </Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem vAlign="Middle" type="Inactive">
+                                        <cells>
+                                            <!-- Date -->
+                                            <Text 
+                                                text="{/selectedTimesheet/clockDate}"
+                                                wrapping="false"/>
+                                            
+                                            <!-- Day -->
+                                            <Text 
+                                                text="{/selectedTimesheet/day}"
+                                                wrapping="false"/>
+                                            
+                                            <!-- Leave -->
+                                            <Text 
+                                                text="{/selectedTimesheet/leave}"
+                                                wrapping="false"/>
+                                            
+                                            <!-- Time In -->
+                                            <Text 
+                                                text="{/selectedTimesheet/oTimeIn}"
+                                                wrapping="false"/>
+                                            
+                                            <!-- Time Out -->
+                                            <Text 
+                                                text="{/selectedTimesheet/oTimeOut}"
+                                                wrapping="false"/>
+
+                                            <!-- ✅ MOVED: Normal Hours now after Time Out -->
+                                            <ObjectNumber 
+                                                number="{= ${/selectedTimesheet/normalHrs} || '0.0' }"
+                                                emphasized="false"/>
+                                            
+                                            <!-- OT 1.0 -->
+                                            <ObjectNumber 
+                                                number="{= ${/selectedTimesheet/ot1} || '0.0' }"
+                                                emphasized="false"/>
+                                            
+                                            <!-- OT 1.5 -->
+                                            <ObjectNumber 
+                                                number="{= ${/selectedTimesheet/ot1_5} || '0.0' }"
+                                                emphasized="false"/>
+                                            
+                                            <!-- OT 2.0 -->
+                                            <ObjectNumber 
+                                                number="{= ${/selectedTimesheet/ot2} || '0.0' }"
+                                                emphasized="false"/>
+                                            
+                                            <!-- OT 3.0 -->
+                                            <ObjectNumber 
+                                                number="{= ${/selectedTimesheet/ot3} || '0.0' }"
+                                                emphasized="false"/>
+                                            
+                                            <!-- OT 4.0 -->
+                                            <ObjectNumber 
+                                                number="{= ${/selectedTimesheet/ot4} || '0.0' }"
+                                                emphasized="false"/>
+                                            
+                                            <!-- OT Hours (No OT) -->
+                                            <ObjectNumber 
+                                                number="{= ${/selectedTimesheet/otHoursNoOt} || '0.0' }"
+                                                emphasized="false"/>
+
+                                            <!-- Work Through -->
+                                            <Text 
+                                                text="{/selectedTimesheet/workThrough}"
+                                                wrapping="false"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                        </VBox>
+                    </content> 
+                </Panel>
+
+                <!-- ================= Jobsheet Section ================= -->
+                <Panel
+                    id="cjAllocatePanel"
+                    headerText="Allocate Jobsheet Hours"
+                    class="sapUiMediumMarginBottom">
+
+                    <content>
+                        <VBox id="cjAllocateVBox" class="sapUiSmallMargin">
+
+                            <MessageStrip
+                                id="cjInfoStrip"
+                                text="Review and modify existing jobsheets or add new ones. Only Draft and Returned jobsheets can be edited. Click 'Save' to update changes."
+                                type="Information"
+                                class="sapUiSmallMarginBottom"/>
+
+                            <!-- Jobsheet Table -->
+                            <Table
+                                id="cjJobsheetTable"
+                                items="{/tempJobsheets}"
+                                inset="false"
+                                class="sapUiSizeCompact">
+
+                                <headerToolbar>
+                                    <OverflowToolbar>
+                                        <Title text="Jobsheets ({= ${/tempJobsheets}.length })" level="H4"/>
+                                        <ToolbarSpacer/>
+                                        <Button
+                                            id="btnAddJobsheet"
+                                            text="Add Jobsheet"
+                                            icon="sap-icon://add"
+                                            type="Transparent"
+                                            press="onAddJobsheet"/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+
+                                <columns>
+                                    <Column id="colRowNo" width="4rem" hAlign="Center">
+                                        <Text id="txtColRowNo" text="#"/>
+                                    </Column>
+                                    <Column id="colJobsheetNo" width="12rem">
+                                        <Text id="txtColJobsheetNo" text="Jobsheet No"/>
+                                    </Column>
+                                    <Column id="colStatus" width="9rem">
+                                        <Text id="txtColStatus" text="Status"/>
+                                    </Column>
+                                    <Column id="colTimeFrom" width="9rem">
+                                        <Text id="txtColTimeFrom" text="Time From"/>
+                                    </Column>
+                                    <Column id="colTimeTo" width="9rem">
+                                        <Text id="txtColTimeTo" text="Time To"/>
+                                    </Column>
+                                     <Column
+                                        id="colWorkThroughBreak"
+                                        width="15rem"
+                                        visible="{/showWorkThroughBreak}">
+                                        <Text text="Work Through Break"/>
+                                    </Column>
+                                    <Column id="colDuration" width="10rem" hAlign="End">
+                                        <Text id="txtColDuration" text="Duration (hrs)"/>
+                                    </Column>
+                                    <Column id="colAssignmentType" width="10rem">
+                                        <Text id="txtColAssignmentType" text="Type"/>
+                                    </Column>
+                                    <Column id="colProject" width="15rem">
+                                        <Text id="txtColProject" text="Project No"/>
+                                    </Column>
+                                    <Column id="colWBS" width="15rem">
+                                        <Text id="txtColWBS" text="WBS No"/>
+                                    </Column>
+                                    <Column id="colNetwork" width="15rem">
+                                        <Text id="txtColNetwork" text="Network No"/>
+                                    </Column>
+                                    <Column id="colActivity" width="15rem">
+                                        <Text id="txtColActivity" text="Activity No"/>
+                                    </Column>
+                                    <Column id="colWorkOrder" width="15rem">
+                                        <Text id="txtColWorkOrder" text="Work Order"/>
+                                    </Column>
+                                    <Column
+                                        id="colPONumber"
+                                        width="15rem"
+                                        visible="{= ${/userRole} === 'PAX_JS_DATA_ENTRY_OFFCIER_RSC' }">
+                                        <Text text="PO Number"/>
+                                    </Column>
+                                    <Column id="colDelete" width="4rem" hAlign="Center"/>
+                                    
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem id="cliJobsheetRow">
+                                        <cells>
+                                            <!-- Row Number -->
+                                            <ObjectNumber 
+                                                id="txtRowNo"  
+                                                number="{jobsheetNo}"
+                                                emphasized="false"/> 
+
+                                            <!-- Jobsheet Number -->
+                                            <VBox>
+                                                <Text 
+                                                    id="txtUniqueJobsheetNo" 
+                                                    text="{= ${uniqueJobsheetNo} || '' }"
+                                                    wrapping="false"/>
+                                            </VBox>
+
+                                            <!-- Status -->
+                                            <ObjectStatus
+                                                id="objStatus"
+                                                text="{= ${status} || 'New' }" 
+                                                state="{path:'status', formatter:'.formatStatusState'}"/>
+
+                                            <!-- Time From -->
+                                            <TimePicker
+                                                id="tpTimeFrom"
+                                                value="{timeFrom}"
+                                                valueFormat="HH:mm:ss"
+                                                displayFormat="HH:mm:ss"
+                                                placeholder="HH:mm:ss"
+                                                change="onJobsheetTimeChange"
+                                                enabled="{= ${isEditable} !== false }"
+                                                width="100%"/>
+
+                                            <!-- Time To -->
+                                            <TimePicker
+                                                id="tpTimeTo"
+                                                value="{timeTo}"
+                                                valueFormat="HH:mm:ss"
+                                                displayFormat="HH:mm:ss"
+                                                placeholder="HH:mm:ss" 
+                                                change="onJobsheetTimeChange"
+                                                enabled="{= ${isEditable} !== false }"
+                                                width="100%"/>
+
+                                            <!-- After PO Number Input -->
+                                            <ComboBox
+                                                id="cbWorkThroughBreak"
+                                                visible="{/showWorkThroughBreak}"
+                                                selectedKey="{workThroughBreak}"
+                                                items="{/workThroughBreakOptions}"
+                                                enabled="{= ${isEditable} !== false }"
+                                                selectionChange="onWorkThroughBreakChange"
+                                                placeholder="Select Break Type"
+                                                forceSelection="false">
+                                                <core:Item key="{key}" text="{text}"/>
+                                            </ComboBox>
+
+                                            <!-- Duration (Decimal Hours) -->
+                                            <VBox alignItems="End">
+                                                <ObjectNumber
+                                                    id="txtDuration"
+                                                    number="{
+                                                        parts: [
+                                                            { path: 'duration' },
+                                                            { path: 'status' }
+                                                        ],
+                                                        formatter: '.formatDurationDisplay'
+                                                    }"
+                                                    emphasized="false"/>
+                                            </VBox>
+
+                                            <!-- Assignment Type -->
+                                            <RadioButtonGroup
+                                                id="rbgAssignmentType"
+                                                selectedIndex="{projectType}"
+                                                select="onProjectTypeSelect"
+                                                enabled="{= ${isEditable} !== false }"
+                                                columns="1">
+                                                <RadioButton id="rbProject" text="Project"/>
+                                                <RadioButton id="rbWorkOrder" text="Work Order"/>
+                                            </RadioButtonGroup>
+
+                                           <!-- Project ComboBox -->
+                                            <ComboBox
+                                                visible="{path:'projectType', formatter:'.formatProjectFieldsVisible'}"
+                                                id="cbProject" 
+                                                selectedKey="{project}"
+                                                items="{/project}"
+                                                change="onProjectChange" 
+                                                enabled="{= ${isEditable} !== false }"
+                                                showSecondaryValues="true"
+                                                filterSecondaryValues="true"
+                                                width="100%">
+                                                <core:Item key="{key}" text="{text}"/>
+                                            </ComboBox>
+
+                                            <!-- WBS ComboBox -->
+                                            <ComboBox
+                                                visible="{path:'projectType', formatter:'.formatProjectFieldsVisible'}"
+                                                id="cbWBS"
+                                                selectedKey="{wbsNo}"
+                                                items="{rowDropdowns/wbs}"
+                                                change="onWBSChange"
+                                                enabled="{= ${isEditable} !== false }"
+                                                showSecondaryValues="true"
+                                                filterSecondaryValues="true"
+                                                width="100%">
+                                                <core:Item key="{key}" text="{text}"/>
+                                            </ComboBox>
+
+                                            <!-- Network ComboBox --> 
+                                            <ComboBox
+                                                visible="{path:'projectType', formatter:'.formatProjectFieldsVisible'}"
+                                                id="cbNetwork"
+                                                selectedKey="{networkNo}"
+                                                items="{rowDropdowns/network}"
+                                                change="onNetworkChange"
+                                                enabled="{= ${isEditable} !== false }"
+                                                showSecondaryValues="true"
+                                                filterSecondaryValues="true"
+                                                width="100%">
+                                                <core:Item key="{key}" text="{text}"/>
+                                            </ComboBox>
+
+                                            <!-- Activity ComboBox -->
+                                          <ComboBox
+                                            visible="{path:'projectType', formatter:'.formatProjectFieldsVisible'}"
+                                            id="cbActivity"
+                                            selectedKey="{activityNo}"
+                                            items="{rowDropdowns/activity}"
+                                            enabled="{= ${isEditable} !== false }"
+                                            showSecondaryValues="true"
+                                            filterSecondaryValues="true" 
+                                            width="100%">
+                                            <core:Item key="{key}" text="{text}"/>
+                                        </ComboBox>
+ 
+
+                                         
+<VBox visible="{path:'projectType', formatter:'.formatWorkOrderFieldsVisible'}">
+    <Input
+        id="cbWorkOrder"
+        value="{workOrderNo}"
+        enabled="{= ${isEditable} !== false }"
+        showValueHelp="true"
+        change="onWorkOrderInputChange"
+        valueHelpRequest="onWorkOrderValueHelp"
+        placeholder="Search Work Order..."
+        width="100%"/>
+</VBox>
+                                               <Input
+                                                visible="{= ${/userRole} === 'PAX_JS_DATA_ENTRY_OFFCIER_RSC' }"
+                                                value="{ponumber}"
+                                                enabled="{= ${isEditable} !== false }"
+                                                placeholder="Enter PO Number"
+                                                change="onPoNumberInputChange"/>
+
+
+                                            <!-- Delete Button -->
+                                            <Button
+                                                id="btnDeleteRow"
+                                                icon="sap-icon://delete"
+                                                type="Transparent"
+                                                tooltip="Delete Jobsheet"
+                                                enabled="{= ${isEditable} !== false &amp;&amp; (!${uniqueJobsheetNo} || ${uniqueJobsheetNo} === '') }"
+                                                press="onDeleteJobsheetItem"/>
+                                        </cells> 
+                                    </ColumnListItem>
+                                </items>
+                            </Table> 
+
+                            <!-- Summary Panel with Decimal Hours -->
+                            <Panel id="cjSummaryPanel" headerText="Summary" class="sapUiSmallMarginTop">
+                                <content>
+                                    <HBox id="cjSummaryHBox" justifyContent="SpaceBetween" alignItems="Center">
+                                        
+                                        <VBox id="vbAvailable" class="sapUiSmallMarginEnd">
+                                            <Label id="lblAvailable" text="Available Hours"/>
+                                            <ObjectNumber
+                                                id="objAvailable"
+                                                number="{= ${/availableHours} ? ${/availableHours} : '0.00' }"
+                                                unit="hrs"
+                                                state="Information"/> 
+                                        </VBox>
+
+                                        <VBox id="vbTotalUsed" class="sapUiSmallMarginEnd">
+                                            <Label id="lblTotalUsed" text="Total Used"/>
+                                            <ObjectNumber
+                                                id="objTotalUsed"
+                                                number="{= ${/totalHoursUsed} ? ${/totalHoursUsed}.toFixed(2) : '0.00' }"
+                                                unit="hrs"
+                                                state="None"/>
+                                        </VBox>
+ 
+                                        <VBox id="vbRemaining"> 
+                                            <Label id="lblRemaining" text="Remaining"/>
+                                            <ObjectNumber 
+                                                id="objRemaining"
+                                                number="{= ${/remainingHours} ? ${/remainingHours} : '0.00' }" 
+                                                unit="hrs"
+                                                state="{path:'/remainingHours', formatter:'.formatRemainingState'}"/>
+                                        </VBox>
+ 
+                                        <VBox id="vbAllocationStatus" class="sapUiSmallMarginBegin">
+                                            <Label id="lblAllocationStatus" text="Status"/>
+                                            <ObjectStatus
+                                                id="objAllocationStatus"
+                                                text="{/allocationStatus}"
+                                                state="{path:'/allocationStatus', formatter:'.formatAllocationStatusState'}"/>
+                                        </VBox>
+
+                                    </HBox>
+                                </content>
+                            </Panel>
+                        </VBox> 
+                    </content>
+                </Panel>
+ 
+                <!-- Footer -->
+                <Toolbar id="cjFooterToolbar">
+                    <ToolbarSpacer id="cjFooterSpacer"/>
+                    <Button id="btnSave" text="Save" icon="sap-icon://save" type="Emphasized" enabled="{= !${/isLoading} }" press="onSaveJobsheets"/>
+                    <Button id="btnSubmit" text="Submit" icon="sap-icon://accept" type="Accept" enabled="{= ${/submitEnabled} &amp;&amp; !${/isLoading} }" press="onSubmitJobsheets"/>
+                    <Button id="btnCancel" text="Cancel" enabled="{= !${/isLoading} }" press="onCancelJobsheets"/>
+                </Toolbar>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

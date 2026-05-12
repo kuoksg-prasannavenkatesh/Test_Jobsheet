@@ -1,0 +1,533 @@
+<mvc:View
+    id="approverDashboardView"
+    controllerName="kuokjobsheet.controller.ApproverDashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:html="http://www.w3.org/1999/xhtml">
+
+    <html:style>
+        /* Table styling */
+        .jobsheetTableWithBorders .sapMListTblCell {
+            border-right: 1px solid #d9d9d9 !important;
+            padding: 0.5rem !important;
+        }
+        .jobsheetTableWithBorders .sapMListTblHeaderCell {
+            border-right: 1px solid #d9d9d9 !important;
+            background-color: #f5f5f5 !important;
+            font-weight: bold !important;
+        }
+        .jobsheetTableWithBorders tbody tr:nth-child(odd)  { background-color: #fafafa !important; }
+        .jobsheetTableWithBorders tbody tr:nth-child(even) { background-color: #ffffff !important; }
+        .jobsheetTableWithBorders tbody tr:hover           { background-color: #e8f4f8 !important; }
+        .jobsheetTableWithBorders .sapMLIBSelected         { background-color: #d9edf7 !important; }
+        .jobsheetTableWithBorders .sapMListTblCell:last-child,
+        .jobsheetTableWithBorders .sapMListTblHeaderCell:last-child { border-right: none !important; }
+        .jobsheetTableWithBorders table { border: 1px solid #d9d9d9 !important; }
+
+        /* Shared suggestion dropdown style for all search-as-you-type fields */
+        .suggestionList {
+            position: absolute;
+            z-index: 9999;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid #c0c0c0;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+            background: #fff;
+            width: 320px;
+        }
+    </html:style>
+
+    <!-- ================= PAGE ================= -->
+    <Page id="pageApproverDashboard" showNavButton="false">
+
+        <!-- ===== HEADER ===== -->
+        <customHeader>
+            <Bar id="barHeader" class="sapMPageHeader">
+                <contentLeft>
+                    <Title id="titleHeader" text="Approver Dashboard" level="H2"/>
+                </contentLeft>
+                <contentRight>
+                    <Button id="btnRefresh" icon="sap-icon://refresh" type="Transparent" press="refreshDashboard"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <!-- ===== CONTENT ===== -->
+        <content>
+            <VBox id="vbMain" class="sapUiSmallMargin">
+
+                <!-- ================================================= -->
+                <!-- KPI TILES                                          -->
+                <!-- ================================================= -->
+                <Panel id="panelKPIs" class="sapUiMediumMarginBottom">
+                    <content>
+                        <layout:HorizontalLayout id="uid_statusTilesw" class="sapUiSmallMargin">
+
+                            <GenericTile id="uid_tile_pending"
+                                class="sapUiTinyMarginEnd boldTitle"
+                                header="Pending Approvals"
+                                frameType="OneByOne"
+                                press="onTilePressPending">
+                                <TileContent>
+                                    <NumericContent
+                                        value="{kpi>/pendingCount}"
+                                        icon="sap-icon://time-entry-request"
+                                        valueColor="{path: 'kpi>/pendingCount', formatter: '.formatPendingValueColor'}"
+                                        indicator="{path: 'kpi>/pendingCount', formatter: '.formatPendingIndicator'}"/>
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile id="uid_tile_approved"
+                                class="sapUiTinyMarginEnd boldTitle"
+                                header="Approved"
+                                frameType="OneByOne"
+                                press="onTilePressApproved">
+                                <TileContent>
+                                    <NumericContent
+                                        value="{kpi>/approvedCount}"
+                                        icon="sap-icon://approvals"
+                                        valueColor="Good"/>
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile id="uid_tile_rejected"
+                                class="sapUiTinyMarginEnd boldTitle"
+                                header="Returned"
+                                frameType="OneByOne"
+                                press="onTilePressRejected">
+                                <TileContent>
+                                    <NumericContent
+                                        value="{kpi>/rejectedCount}"
+                                        icon="sap-icon://undo"
+                                        valueColor="Error"/>
+                                </TileContent>
+                            </GenericTile>
+
+                        </layout:HorizontalLayout>
+                    </content>
+                </Panel>
+
+                <!-- ================================================= -->
+                <!-- FILTERS PANEL                                      -->
+                <!-- ================================================= -->
+                <Panel
+                    id="panelFilters"
+                    headerText="Filters"
+                    expandable="true"
+                    expanded="true"
+                    class="sapUiMediumMarginBottom">
+                    <content>
+                        <VBox id="vbFilters" class="sapUiSmallMargin">
+
+                            <!-- ROW 1: Dates + Project -->
+                            <HBox id="hbFilterRow1" wrap="Wrap" class="sapUiSmallMarginBottom">
+
+                                <VBox id="vbFilterStartDate" class="sapUiMediumMarginEnd">
+                                    <Label id="lblStartDate" text="Clock Start Date"/>
+                                    <DatePicker
+                                        id="dpStartDate"
+                                        value="{filter>/startDate}"
+                                        valueFormat="yyyy-MM-dd"
+                                        displayFormat="dd/MM/yyyy"/>
+                                </VBox>
+
+                                <VBox id="vbFilterEndDate" class="sapUiMediumMarginEnd">
+                                    <Label id="lblEndDate" text="Clock End Date"/>
+                                    <DatePicker
+                                        id="dpEndDate"
+                                        value="{filter>/endDate}"
+                                        valueFormat="yyyy-MM-dd"
+                                        displayFormat="dd/MM/yyyy"/>
+                                </VBox>
+
+                                <!--
+                                    Project — client-side search-as-you-type from cached list.
+                                    Same token pattern as WBS/Network/Activity/WorkOrder.
+                                -->
+                                <VBox id="vbFilterProject" class="sapUiMediumMarginEnd">
+                                    <Label id="lblProject" text="Project No"/>
+                                    <MultiInput
+                                        id="miProject"
+                                        width="320px"
+                                        placeholder="Type to search projects..."
+                                        showValueHelp="false"
+                                        liveChange="onProjectSearch"
+                                        tokenUpdate="onProjectTokenUpdate"/>
+                                    <Text
+                                        id="txtProjectSearching"
+                                        text="Searching..."
+                                        visible="{filter>/projectSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List
+                                        id="lstProjectSuggestions"
+                                        width="320px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filter>/projectSuggestions}.length > 0}"
+                                        items="{filter>/projectSuggestions}"
+                                        class="suggestionList">
+                                        <StandardListItem
+                                            title="{filter>name}"
+                                            type="Active"
+                                            press="onProjectSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                            </HBox>
+
+                            <!-- ROW 2: WBS + Network + Activity (all search-as-you-type) -->
+                            <HBox id="hbFilterRow2" wrap="Wrap" class="sapUiSmallMarginBottom">
+
+                                <!--
+                                    WBS — server-side search-as-you-type.
+                                    Type min. 2 chars; results shown as suggestion list below.
+                                    Tokens managed in controller via addToken() / removeToken().
+                                -->
+                                <VBox id="vbFilterWBS" class="sapUiMediumMarginEnd">
+                                    <Label id="lblWBS" text="WBS"/>
+                                    <MultiInput
+                                        id="miWBS"
+                                        width="320px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onWBSSearch"
+                                        tokenUpdate="onWBSTokenUpdate"/>
+                                    <Text
+                                        id="txtWBSSearching"
+                                        text="Searching..."
+                                        visible="{filter>/wbsSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List
+                                        id="lstWBSSuggestions"
+                                        width="320px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filter>/wbsSuggestions}.length > 0}"
+                                        items="{filter>/wbsSuggestions}"
+                                        class="suggestionList">
+                                        <StandardListItem
+                                            title="{filter>name}"
+                                            type="Active"
+                                            press="onWBSSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                                <!--
+                                    Network — server-side search-as-you-type.
+                                    Independent of WBS selection — searches all networks.
+                                -->
+                                <VBox id="vbFilterNetwork" class="sapUiMediumMarginEnd">
+                                    <Label id="lblNetwork" text="Network No"/>
+                                    <MultiInput
+                                        id="miNetwork"
+                                        width="320px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onNetworkSearch"
+                                        tokenUpdate="onNetworkTokenUpdate"/>
+                                    <Text
+                                        id="txtNetworkSearching"
+                                        text="Searching..."
+                                        visible="{filter>/networkSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List
+                                        id="lstNetworkSuggestions"
+                                        width="320px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filter>/networkSuggestions}.length > 0}"
+                                        items="{filter>/networkSuggestions}"
+                                        class="suggestionList">
+                                        <StandardListItem
+                                            title="{filter>name}"
+                                            type="Active"
+                                            press="onNetworkSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                                <!--
+                                    Activity — server-side search-as-you-type.
+                                    Independent of Network selection — searches all activities.
+                                -->
+                                <VBox id="vbFilterActivity" class="sapUiMediumMarginEnd">
+                                    <Label id="lblActivity" text="Activity No"/>
+                                    <MultiInput
+                                        id="miActivity"
+                                        width="320px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onActivitySearch"
+                                        tokenUpdate="onActivityTokenUpdate"/>
+                                    <Text
+                                        id="txtActivitySearching"
+                                        text="Searching..."
+                                        visible="{filter>/activitySearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List
+                                        id="lstActivitySuggestions"
+                                        width="320px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filter>/activitySuggestions}.length > 0}"
+                                        items="{filter>/activitySuggestions}"
+                                        class="suggestionList">
+                                        <StandardListItem
+                                            title="{filter>name}"
+                                            type="Active"
+                                            press="onActivitySuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                            </HBox>
+
+                            <!-- ROW 3: Work Order + Company -->
+                            <HBox id="hbFilterRow3" wrap="Wrap" class="sapUiSmallMarginBottom">
+
+                                <!--
+                                    Work Order — server-side search-as-you-type.
+                                -->
+                                <VBox id="vbFilterWorkOrder" class="sapUiMediumMarginEnd">
+                                    <Label id="lblWorkOrder" text="Work Order"/>
+                                    <MultiInput
+                                        id="miWorkOrder"
+                                        width="320px"
+                                        placeholder="Type min. 2 chars to search..."
+                                        showValueHelp="false"
+                                        liveChange="onWorkOrderSearch"
+                                        tokenUpdate="onWorkOrderTokenUpdate"/>
+                                    <Text
+                                        id="txtWorkOrderSearching"
+                                        text="Searching..."
+                                        visible="{filter>/workOrderSearching}"
+                                        class="sapUiTinyMarginTop"/>
+                                    <List
+                                        id="lstWorkOrderSuggestions"
+                                        width="320px"
+                                        showSeparators="Inner"
+                                        backgroundDesign="Solid"
+                                        visible="{= ${filter>/workOrderSuggestions}.length > 0}"
+                                        items="{filter>/workOrderSuggestions}"
+                                        class="suggestionList">
+                                        <StandardListItem
+                                            title="{filter>name}"
+                                            type="Active"
+                                            press="onWorkOrderSuggestionSelect"/>
+                                    </List>
+                                </VBox>
+
+                                <!-- Company Code -->
+                                <VBox id="vbFilterCompany" class="sapUiMediumMarginEnd">
+                                    <Label id="lblCompany" text="Company Code"/>
+                                    <ComboBox
+                                        id="cbCompany"
+                                        width="200px"
+                                        items="{filter>/companies}"
+                                        selectedKey="{filter>/selectedCompany}">
+                                        <core:Item id="itemCompany" key="{filter>key}" text="{filter>name}"/>
+                                    </ComboBox>
+                                </VBox>
+
+                            </HBox>
+
+                            <!-- ROW 4: Status + Search -->
+                            <HBox id="hbFilterRow4" wrap="Wrap" class="sapUiSmallMarginBottom">
+
+                                <VBox id="vbFilterStatus" class="sapUiMediumMarginEnd">
+                                    <Label id="lblStatusFilter" text="Status"/>
+                                    <ComboBox
+                                        id="cbStatusFilter"
+                                        width="200px"
+                                        selectedKey="All">
+                                        <core:Item key="All"              text="All"/>
+                                        <core:Item key="Pending"          text="Pending"/>
+                                        <core:Item key="Approved"         text="Approved"/>
+                                        <core:Item key="Returned"         text="Returned"/>
+                                        <core:Item key="Reversal Approve" text="Reversal Approve"/>
+                                        <core:Item key="Reversed"         text="Reversed"/>
+                                    </ComboBox>
+                                </VBox>
+
+                                <VBox id="vbFilterSearch" class="sapUiMediumMarginEnd">
+                                    <Label id="lblSearch" text="Search All Fields"/>
+                                    <SearchField
+                                        id="uid_search_jobsheet"
+                                        placeholder="Type and click Apply Filters..."
+                                        width="300px"
+                                        value="{filter>/searchQuery}"
+                                        search="onApplyFilters"/>
+                                </VBox>
+
+                            </HBox>
+
+                            <!-- FILTER ACTIONS -->
+                            <HBox id="hbFilterActions" class="sapUiSmallMarginTop">
+                                <Button
+                                    id="btnApplyFilters"
+                                    text="Apply Filters"
+                                    icon="sap-icon://search"
+                                    type="Emphasized"
+                                    press="onApplyFilters"/>
+                                <Button
+                                    id="btnClearFilters"
+                                    text="Clear"
+                                    icon="sap-icon://clear-filter"
+                                    type="Ghost"
+                                    class="sapUiSmallMarginBegin"
+                                    press="onClearFilters"/>
+                            </HBox>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- ================================================= -->
+                <!-- JOB SHEET TABLE                                    -->
+                <!-- ================================================= -->
+                <Panel id="panelTable" headerText="Job Sheets" class="sapUiMediumMarginBottom">
+
+                    <headerToolbar>
+                        <Toolbar id="toolbarTable">
+                            <Title id="titleTable" text="Job Sheet Records" level="H3"/>
+                            <ToolbarSpacer id="spacerTable"/>
+                            <Button
+                                id="btnApprove"
+                                text="Approve"
+                                icon="sap-icon://accept"
+                                type="Accept"
+                                enabled="{= ${ui>/selectedCount} > 0}"
+                                press="onApprove"/>
+                            <Button
+                                id="btnReject"
+                                text="Return"
+                                icon="sap-icon://decline"
+                                type="Reject"
+                                class="sapUiSmallMarginBegin"
+                                enabled="{= ${ui>/selectedCount} > 0}"
+                                press="onReject"/>
+                        </Toolbar>
+                    </headerToolbar>
+
+                    <content>
+                        <ScrollContainer id="tb" width="100%" horizontal="true">
+                            <Table
+                                id="table_jobsheets"
+                                items="{path: '/paginatedJobSheets'}"
+                                mode="MultiSelect"
+                                class="sapUiSizeCompact jobsheetTableWithBorders"
+                                width="auto"
+                                selectionChange="onSelectionChange">
+
+                                <columns>
+                                    <Column id="colJobNo"                width="5rem" ><Text id="txtHdrJobNo"                    text="Jobsheet ID"    /></Column>
+                                    <Column id="colAction"               width="4rem" ><Text id="txtHdrAction"                   text="Actions"        /></Column>
+                                    <Column id="colStatus"               width="7rem" ><Text id="txtHdrStatus"                   text="Jobsheet Status"/></Column>
+                                    <Column id="colSapStatus"            width="4rem" ><Text id="txtHdrSapStatus"                text="SAP Status"     /></Column>
+                                    <Column id="colJobNo_id"             width="5rem" ><Text id="Employee_ID"                    text="Employee ID"    /></Column>
+                                    <Column id="colJobNo_name"           width="5rem" ><Text id="Employee_Name"                  text="Employee Name"  /></Column>
+                                    <Column id="colCompanyName" width="10rem"><Text text="Company Name"/></Column>
+                                    <Column id="colJobNo_Department"     width="6rem" ><Text id="Department"                     text="Department"     /></Column>
+                                    <Column id="colProjectNo"            width="4rem" ><Text id="txtHdrProjectNo"                text="Project No"     /></Column>
+                                    <Column id="uid_col_js_Clock_Date1"  width="6rem" ><Text id="uid_col_js_date_Clock_Date1"    text="Clock Date"     /></Column>
+                                    <Column id="colDate"                 width="5rem" ><Text id="txtHdrDate"                     text="Date"           /></Column>
+                                    <Column id="colTimeFrom"             width="4rem" ><Text id="txtHdrTimeFrom"                 text="Time From"      /></Column>
+                                    <Column id="colTimeTo"               width="4rem" ><Text id="txtHdrTimeTo"                   text="Time To"        /></Column>
+                                    <Column id="uid_col_js_work_th_break1" width="7rem"><Text id="uid_col_js_work_th_break_text1" text="WorkThrough"   /></Column>
+                                    <Column id="colDuration"             width="5rem" ><Text id="txtHdrDuration"                 text="Duration (hrs)" /></Column>
+                                    <Column id="colWBSNo"                width="8rem" ><Text id="txtHdrWBSNo"                    text="WBS No"         /></Column>
+                                    <Column id="colNetworkNo"            width="5rem" ><Text id="txtHdrNetworkNo"                text="Network No"     /></Column>
+                                    <Column id="colActivityNo"           width="5rem" ><Text id="txtHdrActivityNo"               text="Activity No"    /></Column>
+                                    <Column id="colWorkOrderNo"          width="6rem" ><Text id="txtHdrWorkOrderNo"              text="Work Order No"  /></Column>
+                                    <Column id="colPONumber"             width="7rem" ><Text text="PO Number"/></Column>
+                                    <Column id="uid_col_js_ot1"          width="4rem" ><Text id="uid_col_js_wo_text1"            text="OT1.0"          /></Column>
+                                    <Column id="uid_col_js_ot15"         width="4rem" ><Text id="uid_col_js_wo_text2"            text="OT1.5"          /></Column>
+                                    <Column id="uid_col_js_ot2"          width="4rem" ><Text id="uid_col_js_wo_text3"            text="OT2.0"          /></Column>
+                                    <Column id="uid_col_js_ot3"          width="4rem" ><Text id="uid_col_js_wo_text4"            text="OT3.0"          /></Column>
+                                    <Column id="uid_col_js_ot4"          width="4rem" ><Text id="uid_col_js_wo_text5"            text="OT4.0"          /></Column>
+                                    <Column id="colApproverName"         width="8rem" ><Text id="txtHdrApproverName"             text="Approver Name"  /></Column>
+                                    <Column id="colDocumentNo"           width="7rem" ><Text id="txtHdrDocumentNo"               text="Document No."   /></Column>
+                                    <Column id="colReason"               width="13rem"><Text id="txtHdrReason"                   text="Reason"         /></Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem id="cliJobsheetRow" type="Active">
+                                        <cells>
+                                            <Text id="txtJobNoCell"            text="{jobsheetId}"/>
+                                            <MenuButton id="mbRowActions" text="..." type="Transparent">
+                                                <menu>
+                                                    <Menu id="menuRowActions">
+                                                        <MenuItem id="miApproveRow"      text="Approve"       press="onJobsheetApprove"/>
+                                                        <MenuItem id="miViewRow"         text="View"          press="onJobsheetView"/>
+                                                        <MenuItem id="miWorkflowLogsRow" text="Workflow Logs" press="onPressWorkflowLogs"/>
+                                                    </Menu>
+                                                </menu>
+                                            </MenuButton>
+                                            <ObjectStatus id="objStatusCell"       text="{status}"      state="{path:'status', formatter:'.formatStatusState'}"/>
+                                            <Text id="txtSapStatusCell"            text="{sapStatus}"/>
+                                            <Text id="txtEmployeeIDCell"           text="{empNo}"/>
+                                            <Text id="txtEmployeeNameCell"         text="{empName}"/>
+                                            <Text id="txtCompanyNameCell"    text="{empCocodeName}" /> 
+                                            <Text id="txtDepartmentCell"           text="{dept_code}"/>
+                                            <Text id="txtProjectCell"              text="{projectNo}"/>
+                                            <Text id="uid_text_js_ts_date1"        text="{ path: 'ts_date',       formatter: '.formatSapDateToDDMMYYYY' }"/>
+                                            <Text id="txtDateCell"                 text="{date}"/>
+                                            <Text id="txtTimeFromCell"             text="{timeFrom}"/>
+                                            <Text id="txtTimeToCell"               text="{timeTo}"/>
+                                            <Text id="uid_text_js_work_th_break1"  text="{ path: 'work_th_break', formatter: '.formatWorkThroughBreak' }"/>
+                                            <Text id="txtDurationCell"             text="{duration}"/>
+                                            <Text id="txtWBSCell"                  text="{wbs_no}"/>
+                                            <Text id="txtNetworkCell"              text="{networkNo}"/>
+                                            <Text id="txtActivityCell"             text="{activity_no}"/>
+                                            <Text id="txtWorkOrderCell"            text="{workorder_no}"/>
+                                            <Text text="{poNumber}"               />
+                                            <Text id="uid_text_js_wo11"            text="{ot1_0}"/>
+                                            <Text id="uid_text_js_wo22"            text="{ot1_5}"/>
+                                            <Text id="uid_text_js_wo33"            text="{ot2_0}"/>
+                                            <Text id="uid_text_js_wo44"            text="{ot3_0}"/>
+                                            <Text id="uid_text_js_wo55"            text="{ot4_0}"/>
+                                            <Text id="txtApproverCell"             text="{approvedBy}"/>
+                                            <Text id="txtDocumentCell"             text="{documentNo}"/>
+                                            <Text id="uid_text_js_reason1"         text="{reason}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- PAGINATION -->
+                        <Toolbar id="uid_pagination_toolbar" class="sapUiSmallMarginTop">
+                            <ToolbarSpacer/>
+                            <Label id="uid_lbl_showing" text="Items per page:"/>
+                            <ComboBox
+                                id="uid_items_per_page"
+                                selectedKey="{pagination>/itemsPerPage}"
+                                selectionChange="onItemsPerPageChange"
+                                width="80px">
+                                <core:Item key="5"   text="5"/>
+                                <core:Item key="10"  text="10"/>
+                                <core:Item key="25"  text="25"/>
+                                <core:Item key="50"  text="50"/>
+                                <core:Item key="100" text="100"/>
+                            </ComboBox>
+                            <ToolbarSpacer/>
+                            <Label id="uid_lbl_page_info"
+                                text="{= 'Page ' + ${pagination>/currentPage} + ' of ' + ${pagination>/totalPages} + ' (' + ${pagination>/totalItems} + ' items)' }"/>
+                            <ToolbarSpacer/>
+                            <Button id="uid_btn_first_page" icon="sap-icon://close-command-field"    tooltip="First Page"    press="onFirstPage"    enabled="{= ${pagination>/currentPage} > 1 }"/>
+                            <Button id="uid_btn_prev_page"  icon="sap-icon://navigation-left-arrow"  tooltip="Previous Page" press="onPreviousPage" enabled="{= ${pagination>/currentPage} > 1 }"/>
+                            <Input  id="uid_input_page_number" value="{pagination>/currentPage}" width="60px" textAlign="Center" type="Number" change="onPageNumberChange"/>
+                            <Button id="uid_btn_next_page"  icon="sap-icon://navigation-right-arrow" tooltip="Next Page"     press="onNextPage"     enabled="{= ${pagination>/currentPage} &lt; ${pagination>/totalPages} }"/>
+                            <Button id="uid_btn_last_page"  icon="sap-icon://open-command-field"     tooltip="Last Page"     press="onLastPage"     enabled="{= ${pagination>/currentPage} &lt; ${pagination>/totalPages} }"/>
+                            <ToolbarSpacer/>
+                        </Toolbar>
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

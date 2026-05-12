@@ -1,0 +1,700 @@
+/* Custom styles to match the provided example */
+.headerBar {
+    background-color: #f7f7f7;
+}
+
+.mainTitle {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.customPanel {
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    padding: 1rem;
+}
+
+.label-margin {
+    margin-right: 1rem;
+    min-width: 150px;
+}
+
+.margin-bottom {
+    margin-bottom: 1rem;
+}
+
+/* ===== PROFESSIONAL LOADING OVERLAY ===== */
+/* Override SAP UI5 BusyIndicator styles for professional look */
+.sapUiBusy {
+    opacity: 0.6 !important;
+    pointer-events: none !important;
+}
+
+.sapUiBusyIndicator {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 9999 !important;
+}
+
+.sapUiBusyIndicatorBackdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background-color: rgba(0, 0, 0, 0.4) !important;
+    z-index: 9998 !important;
+}
+
+/* Custom loading overlay */
+body::before {
+    content: "" !important;
+    display: none !important;
+}
+
+.sapMPage.sapUiBusy::before {
+    content: "" !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background-color: rgba(0, 0, 0, 0.3) !important;
+    z-index: 9997 !important;
+}
+
+
+/* Jobsheet Dashboard Styles */
+
+/* General Styles */
+.sapMTitle {
+    color: #0854a0 !important;
+    font-weight: 500 !important;
+  }
+  
+  .sapMTitleStyleH1 {
+    font-size: 1.5rem !important;
+  }
+  
+  .sapMTitleStyleH2 {
+    font-size: 1.25rem !important;
+    font-weight: 500 !important;
+  }
+  
+  /* Status Cards */
+  .tileBackground {
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.1) !important;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out !important;
+    border-radius: 0.5rem !important;
+  }
+  
+  .tileBackground:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  }
+  
+  .sapMGTHdrTxt {
+    font-weight: 500 !important;
+    font-size: 1rem !important;
+  }
+  
+  .sapMGTContent {
+    padding: 0.5rem !important;
+  }
+  
+  /* Table Styles */
+  .sapMListTbl {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+  }
+  
+  .sapMListTblHeader {
+    background-color: #f7f7f7 !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    font-size: 0.75rem !important;
+    height: 3rem !important;
+  }
+  
+  .sapMListTblHeaderCell {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+    vertical-align: middle !important;
+  }
+  
+  .sapMListTblRow:hover {
+    background-color: #f0f8ff !important;
+  }
+  
+  /* Status Colors */
+  .sapMObjectStatusError {
+    background-color: rgba(187, 0, 0, 0.1) !important;
+    border-radius: 0.25rem !important;
+    padding: 0.25rem 0.5rem !important;
+  }
+  
+  .sapMObjectStatusWarning {
+    background-color: rgba(231, 140, 7, 0.1) !important;
+    border-radius: 0.25rem !important;
+    padding: 0.25rem 0.5rem !important;
+  }
+  
+  .sapMObjectStatusSuccess {
+    background-color: rgba(43, 125, 43, 0.1) !important;
+    border-radius: 0.25rem !important;
+    padding: 0.25rem 0.5rem !important;
+  }
+  
+  .sapMObjectStatusInformation {
+    background-color: rgba(88, 153, 218, 0.1) !important;
+    border-radius: 0.25rem !important;
+    padding: 0.25rem 0.5rem !important;
+  }
+  
+  /* Panel Styles */
+  .sapMPanel {
+    border-radius: 0.5rem !important;
+    overflow: hidden !important;
+  }
+  
+  .sapMPanelWrappingDiv {
+    border-bottom: none !important;
+  }
+  
+  .sapMPanelContent {
+    border-bottom: none !important;
+  }
+  
+  /* Toolbar Styles */
+  .sapMTB.sapMTBDesign-Transparent {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  
+  /* Dynamic Page Styles */
+  .sapFDynamicPageTitle {
+    padding: 0.75rem 1rem !important;
+  }
+  
+  .sapFDynamicPageHeader {
+    padding: 0.75rem 1rem !important;
+  }
+  
+  /* Object Identifier Styles */
+  .sapMObjectIdentifierTitle {
+    font-weight: 500 !important;
+    color: #0854a0 !important;
+  }
+  
+  /* Search Field Styles */
+  .sapMSF {
+    border-radius: 0.25rem !important;
+  }
+  
+  /* Button Styles */
+  .sapMBtn {
+    margin: 0.25rem !important;
+  }
+  
+  .sapMBtnInner {
+    border-radius: 0.25rem !important;
+  }
+  
+  .sapMBtnEmphasized {
+    background-color: #0854a0 !important;
+    border-color: #0854a0 !important;
+  }
+  
+  /* Responsive Styles */
+  @media (max-width: 768px) {
+    .sapUiRespGridMedia-Std-Phone.sapUiRespGridHSpace0 > .sapUiRespGridSpanL6 {
+      width: 100% !important;
+    }
+  
+    .sapMGT.OneByHalf {
+      width: 100% !important;
+    }
+  }
+  
+  /* Animation for loading */
+  @keyframes pulse {
+    0% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.6;
+    }
+  }
+  
+  .loadingAnimation {
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+  
+
+
+
+
+  /* Custom styles for the Dashboard */
+#requisitionTable .sapMListTblCell {
+  padding: 0.5rem;
+  vertical-align: middle;
+}
+#requisitionTable .sapMListTblHeader {
+  background-color: #f4f4f4;
+  font-weight: bold;
+}
+#requisitionTable .sapMText {
+  color: #333;
+}
+#requisitionPanel .sapMPanelHdr {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.customTable .sapUiTableCol {
+  min-width: 150px !important; /* Ensure columns are wide enough */
+}
+.customTable .sapUiTableRowOdd {
+  background-color: #f9f9f9; /* Light gray for odd rows */
+}
+.customTable .sapUiTableRowEven {
+  background-color: #ffffff; /* White for even rows */
+}
+.customTable .sapUiTableRowHover {
+  background-color: #e6f0fa !important; /* Light blue hover effect */
+}
+.customTable .sapUiTableHdr {
+  font-weight: bold;
+  background-color: #f4f4f4; /* Subtle header background */
+}
+.customTable .sapUiTableCell {
+  padding: 8px !important; /* Improved cell padding */
+  white-space: nowrap; /* Prevent text wrapping */
+  overflow: hidden;
+  text-overflow: ellipsis; /* Ellipsis for long text */
+}
+
+
+
+
+
+
+
+
+
+/* Digital Signature Styling */
+.signatureContainer {
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  padding: 8px;
+  background-color: #fafafa;
+  margin-bottom: 8px;
+}
+
+#subContractorCanvas,
+#storeSupervisorCanvas {
+  width: 100% !important;
+  max-width: 300px;
+  height: 150px !important;
+  border: 1px solid #ddd !important;
+  border-radius: 4px !important;
+  background-color: white !important;
+  cursor: crosshair !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+#subContractorCanvas:hover,
+#storeSupervisorCanvas:hover {
+  border-color: #0070f2 !important;
+}
+
+.sapUiSizeCompact #subContractorCanvas,
+.sapUiSizeCompact #storeSupervisorCanvas {
+  height: 120px !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  #subContractorCanvas,
+  #storeSupervisorCanvas {
+      max-width: 100%;
+      height: 120px !important;
+  }
+  
+  .sapUiMediumMarginBegin {
+      margin-left: 0 !important;
+      margin-top: 1rem !important;
+  }
+  
+  .sapUiMediumMarginEnd {
+      margin-right: 0 !important;
+  }
+}
+
+/* Custom Panel Styling */
+.customPanel {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.customPanel .sapMPanelContent {
+  padding: 0;
+}
+
+/* Signature Panel specific styling */
+#digitalSignaturesPanel .sapMPanelContent {
+  padding: 1rem;
+}
+
+/* Grid layout adjustments for signatures */
+.sapUiLayoutGrid > div {
+  padding: 0.5rem;
+}
+
+/* Button styling for clear signature */
+.sapMBtn[id*="clearSignature"] {
+  color: #d32f2f;
+}
+
+.sapMBtn[id*="clearSignature"]:hover {
+  background-color: rgba(211, 47, 47, 0.04);
+}
+
+/* Title styling in signature sections */
+.signatureContainer .sapMTitle {
+  font-weight: 600;
+  color: #333;
+}
+
+/* Canvas container responsive design */
+.signatureContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 180px;
+  justify-content: center;
+}
+
+/* Signature validation states */
+.signatureContainer.error {
+  border-color: #d32f2f;
+  background-color: #ffeaea;
+}
+
+.signatureContainer.success {
+  border-color: #4caf50;
+  background-color: #f0f8f0;
+}
+
+/* Loading state for signature pad */
+.signatureContainer.loading::after {
+  content: "Loading signature pad...";
+  color: #666;
+  font-style: italic;
+  padding: 2rem;
+}
+
+/* Signature pad instructions */
+.signatureContainer::before {
+  content: "Click and drag to sign";
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.signatureContainer:has(canvas[data-signed="true"])::before {
+  content: "Signature captured";
+  color: #4caf50;
+}
+
+#subContractorCanvas,
+#storeSupervisorCanvas {
+    width: 100% !important;
+    max-width: 300px;
+    height: 150px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 4px !important;
+    background-color: white !important;
+    cursor: crosshair !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.customPanel {
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+}
+.customTable {
+  background-color: #ffffff;
+}
+.signaturePad {
+  background-color: #ffffff;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+
+/* Styling for confidence text */
+.confidenceText {
+    color: #ffffff;
+    text-align: center;
+}
+
+/* Color classes */
+.confidenceLow {
+    background-color: #d32f2f; /* Red */
+}
+
+.confidenceMedium {
+    background-color: #ff9800; /* Yellow/Orange */
+}
+
+.confidenceHigh {
+    background-color: #388e3c; /* Green */
+}
+
+.confidenceDialog .sapMDialog {
+    border-radius: 10px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.confidenceDialog .sapMDialog .sapMBar {
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.confidenceDialog .sapMDialogTitle {
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+
+/* Enhanced OCR Dialog Styles */
+.enhancedConfidenceDialog {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+}
+
+.enhancedConfidenceDialog .sapMDialog {
+    border-radius: 8px;
+}
+
+/* Confidence Score Styles */
+.confidenceScore {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+.confidenceHigh {
+    color: #107e3e !important;
+    background-color: #f1f8f3;
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: 1px solid #107e3e;
+}
+
+.confidenceMedium {
+    color: #e9730c !important;
+    background-color: #fef7f0;
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: 1px solid #e9730c;
+}
+
+.confidenceLow {
+    color: #bb0000 !important;
+    background-color: #feecec;
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: 1px solid #bb0000;
+}
+
+/* Accuracy Level Styles */
+.accuracyLevel {
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.accuracyHigh {
+    color: #107e3e !important;
+    background-color: #f1f8f3;
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid #107e3e;
+}
+
+.accuracyMedium {
+    color: #e9730c !important;
+    background-color: #fef7f0;
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid #e9730c;
+}
+
+.accuracyLow {
+    color: #bb0000 !important;
+    background-color: #feecec;
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid #bb0000;
+}
+
+/* Confidence Message Styles */
+.confidenceMessage {
+    color: #32363a;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    max-width: 350px;
+}
+
+/* Progress Indicator Custom Styles */
+.enhancedConfidenceDialog .sapMPI {
+    height: 24px;
+}
+
+.enhancedConfidenceDialog .sapMPI .sapMPIBar {
+    border-radius: 12px;
+}
+
+/* Animation for opening */
+.enhancedConfidenceDialog .sapMDialog {
+    animation: slideInFromTop 0.3s ease-out;
+}
+
+@keyframes slideInFromTop {
+    0% {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Auto-close indicator */
+.enhancedConfidenceDialog::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0070f3 0%, #0070f3 100%);
+    animation: progressShrink 5s linear;
+    z-index: 1000;
+}
+
+.enhancedConfidenceDialog.lowConfidence::before {
+    animation: progressShrink 8s linear;
+}
+
+@keyframes progressShrink {
+    0% {
+        width: 100%;
+    }
+    100% {
+        width: 0%;
+    }
+}
+
+/* Custom OCR Dialog Styles */
+.customOCRDialog {
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.customOCRDialog .sapMDialog {
+    border-radius: 8px;
+}
+
+/* File Uploader Enhancement */
+.customOCRDialog .sapUiFUp {
+    border: 2px dashed #0070f3;
+    border-radius: 6px;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease;
+}
+
+.customOCRDialog .sapUiFUp:hover {
+    border-color: #0051cc;
+    background-color: #f0f6ff;
+}
+
+
+
+.customListPadding {
+    padding-right: 2rem !important;
+}
+
+.sapUiTinyMarginTopBottom {
+    margin-top: 0.5rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.centerAlignedText {
+    text-align: center !important;
+}
+
+
+/* Add this CSS to your application's stylesheet */
+
+.signatureImage {
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 4px;
+    background-color: #ffffff;
+    max-width: 200px;
+    max-height: 100px;
+    object-fit: contain;
+}
+
+.signatureImage:hover {
+    border-color: #0854a0;
+    cursor: pointer;
+}
+
+/* Signature container styling */
+.sapUiMediumMarginEnd .signatureImage,
+.sapUiMediumMarginBegin .signatureImage {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    transition: all 0.2s ease-in-out;
+}
+
+/* Responsive signature image */
+@media (max-width: 600px) {
+    .signatureImage {
+        max-width: 150px;
+        max-height: 75px;
+    }
+}
+
+/* Signature box styling */
+#subContractorImageBox,
+#storeKeeperImageBox {
+    border: 1px dashed #d9d9d9;
+    border-radius: 4px;
+    padding: 8px;
+    background-color: #fafafa;
+}
+
+/* Button styling for signature actions */
+#subContractorButtonBox .sapMBtn,
+#storeKeeperButtonBox .sapMBtn {
+    min-width: 80px;
+}
+
+
+/* Remove uppercase from all table column headers */
+.sapMListTbl th .sapMText,
+.sapMListTbl th .sapMLabel {
+    text-transform: none !important;
+}

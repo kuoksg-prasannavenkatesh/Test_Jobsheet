@@ -1,0 +1,352 @@
+<mvc:View
+    controllerName="kuokjobsheet.controller.EditJobsheet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core">
+
+    <Page id="editJobsheetPage" showHeader="true">
+
+        <!-- ========================================================= -->
+        <!--                         HEADER                            -->
+        <!-- ========================================================= -->
+        <customHeader>
+            <Bar class="sapMPageHeader">
+                <contentLeft>
+                    <Title text="Edit Jobsheet" level="H2"/>
+                </contentLeft>
+
+                <contentRight>
+                    <Button
+                        icon="sap-icon://nav-back" 
+                        press="_onCancelEditJobsheet"
+                        type="Ghost"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <!-- ========================================================= -->
+        <!--                        CONTENT                            -->
+        <!-- ========================================================= -->
+        <content>
+            <VBox class="sapUiSmallMargin">
+
+                <!-- ================= Employee Info Panel ================= -->
+                <Panel
+                    id="editEmployeeInfoPanel"
+                    headerText="Employee Information"
+                    class="sapUiMediumMarginBottom">
+
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+                            
+                            <!-- Header Row with 3 columns -->
+                            <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
+                                <VBox width="33%">
+                                    <Label text="Emp Number" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/timesheetData/employeeNo}"/>
+                                </VBox>
+                                
+                                <VBox width="33%">
+                                    <Label text="Emp Name" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/timesheetData/employeeName}"/>
+                                </VBox>
+                                
+                                <VBox width="33%">
+                                    <Label text="Department" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text text="{/timesheetData/departmentCode}"/>
+                                </VBox>
+                            </HBox>
+
+                            <!-- Time Details Table -->
+                            <Table
+                                id="editEmployeeTimeTable"
+                                inset="false"
+                                growing="false"
+                                mode="None"
+                                showSeparators="All"
+                                fixedLayout="true"
+                                backgroundDesign="Translucent"
+                                class="sapUiSizeCompact sapUiSmallMarginTop">
+                                
+                                <headerToolbar>
+                                    <OverflowToolbar design="Transparent">
+                                        <content/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+
+                                <columns>
+                                    <Column hAlign="Center" vAlign="Middle" width="10%">
+                                        <header><Label text="Date" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="8%">
+                                        <header><Label text="Day" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="10%">
+                                        <header><Label text="Leave" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12%">
+                                        <header><Label text="Time In" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12%">
+                                        <header><Label text="Time Out" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="End" vAlign="Middle" width="10%">
+                                        <header><Label text="Normal Hrs" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="Center" vAlign="Middle" width="12%">
+                                        <header><Label text="Work Through" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="End" vAlign="Middle" width="8%">
+                                        <header><Label text="OT 1.0" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="End" vAlign="Middle" width="8%">
+                                        <header><Label text="OT 1.5" design="Bold"/></header>
+                                    </Column>
+                                    <Column hAlign="End" vAlign="Middle" width="10%">
+                                        <header><Label text="OT 2.0" design="Bold"/></header>
+                                    </Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem vAlign="Middle" type="Inactive">
+                                        <cells>
+                                            <Text text="{/timesheetData/clockDate}"/>
+                                            <Text text="{/timesheetData/day}"/>
+                                            <Text text="{/timesheetData/leave}"/>
+                                            <Text text="{/timesheetData/oTimeIn}"/>
+                                            <Text text="{/timesheetData/oTimeOut}"/>
+                                            <ObjectNumber number="{/timesheetData/normalHrs}" emphasized="false"/>
+                                            <Text text="{/timesheetData/workThrough}"/>
+                                            <ObjectNumber number="{/timesheetData/ot1}" emphasized="false"/>
+                                            <ObjectNumber number="{/timesheetData/ot1_5}" emphasized="false"/>
+                                            <ObjectNumber number="{/timesheetData/ot2}" emphasized="false"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- ================= Jobsheet Details Panel ================= -->
+                <Panel
+                    id="editJobsheetPanel"
+                    headerText="Jobsheet Details"
+                    class="sapUiMediumMarginBottom">
+
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+
+                            <MessageStrip
+                                text="Edit jobsheet information and click 'Save' to update or 'Submit' to send for approval."
+                                type="Information"
+                                class="sapUiSmallMarginBottom"/>
+
+                            <!-- Jobsheet Table with Horizontal Scroll -->
+                            <ScrollContainer
+                                height="auto"
+                                width="100%"
+                                horizontal="true"
+                                vertical="false"
+                                class="sapUiSmallMarginTop">
+                                
+                                <Table
+                                    id="editJobsheetTable"
+                                    inset="false"
+                                    growing="false"
+                                    mode="None"
+                                    showSeparators="All"
+                                    fixedLayout="true"
+                                    width="auto"
+                                    class="sapUiSizeCompact">
+
+                                    <columns>
+                                        <Column width="5rem" hAlign="Center" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="#"/>
+                                        </Column>
+                                        <Column width="14rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Jobsheet No"/>
+                                        </Column>
+                                        <Column width="10rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Status"/>
+                                        </Column>
+                                        <Column width="11rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Time From"/>
+                                        </Column>
+                                        <Column width="11rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Time To"/>
+                                        </Column>
+                                        <Column width="12rem" hAlign="End" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Duration"/>
+                                        </Column>
+                                        <Column width="12rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Type"/>
+                                        </Column>
+                                        <Column width="20rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Project No"/>
+                                        </Column>
+                                        <Column width="20rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="WBS No"/>
+                                        </Column>
+                                        <Column width="20rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Network No"/>
+                                        </Column>
+                                        <Column width="20rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Activity No"/>
+                                        </Column>
+                                        <Column width="20rem" minScreenWidth="1px" demandPopin="false">
+                                            <Text text="Work Order"/>
+                                        </Column>
+                                    </columns>
+
+                                    <items>
+                                        <ColumnListItem vAlign="Middle">
+                                            <cells>
+                                                <!-- Row Number -->
+                                                <ObjectNumber 
+                                                    number="1"
+                                                    emphasized="false"/>
+
+                                                <!-- Jobsheet Number -->
+                                                <VBox>
+                                                    <Text 
+                                                        text="{/editJobsheet/jobsheetNumber}"
+                                                        wrapping="false"/>
+                                                </VBox>
+
+                                                <!-- Status -->
+                                                <ObjectStatus
+                                                    text="{/editJobsheet/status_1}"
+                                                    state="{= ${/editJobsheet/status_1} === 'Draft' ? 'Warning' : ${/editJobsheet/status_1} === 'Pending' ? 'Information' : ${/editJobsheet/status_1} === 'Approved' ? 'Success' : ${/editJobsheet/status_1} === 'Returned' ? 'Error' : 'None' }"/>
+
+                                                <!-- Time From -->
+                                                <TimePicker
+                                                    value="{/editJobsheet/timeFrom}"
+                                                    valueFormat="HH:mm:ss"
+                                                    displayFormat="HH:mm:ss"
+                                                    placeholder="HH:mm:ss"
+                                                    change="onEditJobsheetTimeChange"
+                                                    width="100%"/>
+
+                                                <!-- Time To -->
+                                                <TimePicker
+                                                    value="{/editJobsheet/timeTo}"
+                                                    valueFormat="HH:mm:ss"
+                                                    displayFormat="HH:mm:ss"
+                                                    placeholder="HH:mm:ss"
+                                                    change="onEditJobsheetTimeChange"
+                                                    width="100%"/>
+
+                                                <!-- Duration -->
+                                                <VBox alignItems="End">
+                                                    <ObjectNumber 
+                                                        number="{/editJobsheet/duration}"
+                                                        unit="hrs"
+                                                        emphasized="true"
+                                                        state="Information"/>
+                                                </VBox>
+
+                                                <!-- Assignment Type -->
+                                                <RadioButtonGroup
+                                                    selectedIndex="{/editJobsheet/projectType}"
+                                                    select="onEditProjectTypeSelect"
+                                                    columns="1">
+                                                    <RadioButton text="Project"/>
+                                                    <RadioButton text="Work Order"/>
+                                                </RadioButtonGroup>
+
+                                                <!-- Project -->
+                                                <VBox visible="{= ${/editJobsheet/projectType} === 0 }">
+                                                    <Select
+                                                        selectedKey="{/editJobsheet/project}"
+                                                        items="{/project}"
+                                                        change="onProjectChange"
+                                                        width="100%">
+                                                        <core:Item key="{key}" text="{text}"/>
+                                                    </Select>
+                                                </VBox>
+
+                                                <!-- WBS -->
+                                                <VBox visible="{= ${/editJobsheet/projectType} === 0 }">
+                                                    <ComboBox
+                                                        selectedKey="{/editJobsheet/wbsNo}"
+                                                        items="{/wbsNumbers}"
+                                                        placeholder="Select WBS"
+                                                        selectionChange="onWBSChange"
+                                                        showSecondaryValues="true"
+                                                        width="100%">
+                                                        <core:ListItem key="{key}" text="{text}" additionalText="{key}"/>
+                                                    </ComboBox>
+                                                </VBox>
+
+                                                <!-- Network -->
+                                                <VBox visible="{= ${/editJobsheet/projectType} === 0 }">
+                                                    <ComboBox
+                                                        selectedKey="{/editJobsheet/networkNo}"
+                                                        items="{/networkNumbers}"
+                                                        placeholder="Select Network"
+                                                        selectionChange="onNetworkChange"
+                                                        showSecondaryValues="true"
+                                                        width="100%">
+                                                        <core:ListItem key="{key}" text="{text}" additionalText="{key}"/>
+                                                    </ComboBox>
+                                                </VBox>
+
+                                                <!-- Activity -->
+                                                <VBox visible="{= ${/editJobsheet/projectType} === 0 }">
+                                                    <ComboBox
+                                                        selectedKey="{/editJobsheet/activityNo}"
+                                                        items="{/activityNumbers}"
+                                                        placeholder="Select Activity"
+                                                        showSecondaryValues="true"
+                                                        width="100%">
+                                                        <core:ListItem key="{key}" text="{text}" additionalText="{key}"/>
+                                                    </ComboBox>
+                                                </VBox>
+
+                                                <!-- Work Order -->
+                                                <VBox visible="{= ${/editJobsheet/projectType} === 1 }">
+                                                    <ComboBox
+                                                        selectedKey="{/editJobsheet/workOrderNo}"
+                                                        items="{/workOrderNumbers}"
+                                                        placeholder="Select Work Order"
+                                                        showSecondaryValues="true"
+                                                        width="100%">
+                                                        <core:ListItem key="{key}" text="{text}" additionalText="{key}"/>
+                                                    </ComboBox>
+                                                </VBox>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Footer -->
+                <Toolbar>
+                    <ToolbarSpacer/>
+                    <Button 
+                        text="Save" 
+                        icon="sap-icon://save" 
+                        type="Emphasized" 
+                        press="onSaveEditJobsheet"/>
+                    <Button 
+                        text="Submit" 
+                        icon="sap-icon://accept" 
+                        type="Accept" 
+                        press="onSubmitEditJobsheet"/>
+                    <Button 
+                        text="Cancel" 
+                        press="_onCancelEditJobsheet"/>
+                </Toolbar>
+
+            </VBox>
+        </content>
+    </Page>
+
+</mvc:View>

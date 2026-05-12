@@ -1,0 +1,171 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "kuokjobsheet",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "2.3.3"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:basic",
+      "version": "1.17.4",
+      "toolsId": "94664964-8a17-459a-9c56-faea1771dcfa"
+    }
+  },
+  "sap.cloud": {
+        "service": "kuokjobsheet",
+        "public" : true
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.135.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "kuokjobsheet.i18n.i18n"
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+            "uri": "css/style.css"
+        }
+    ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "controlAggregation": "pages",
+        "controlId": "app",
+        "transition": "slide",
+        "type": "View",
+        "viewType": "XML",
+        "path": "kuokjobsheet.view",
+        "async": true
+      },
+      "routes": [
+        
+        {
+          "name": "dashboard",
+          "pattern": "",
+          "target": "dashboard"
+        },
+        {
+          "name": "CreateJobsheet",
+          "pattern": "CreateJobsheet",
+          "target": "CreateJobsheet"
+        },
+        {
+          "name": "EditJobsheet",
+          "pattern": "EditJobsheet/{instanceId}/{status}",
+          "target": "EditJobsheet"
+        },
+        {
+          "name": "ApproverDashboard",
+          "pattern": "ApproverDashboard",
+          "target": "ApproverDashboard"
+        },
+        {
+          "name": "JobsheetPage",
+          "pattern": "JobsheetPage/{instanceId}/{status}",
+          "target": "JobsheetPage"
+        },
+          {
+          "name": "JobsheetViewPage",
+          "pattern": "JobsheetViewPage/{instanceId}/{status}",
+          "target": "JobsheetViewPage"
+        },
+        {
+          "name": "Reports",
+          "pattern": "Reports",
+          "target": "Reports"
+        },
+        {
+          "name": "WorkflowLogs",
+          "pattern": "WorkflowLogs/{instanceId}/{status}",
+          "target": "WorkflowLogs"
+        }
+      ],
+      "targets": {
+        "dashboard": {
+          "viewName": "Dashboard",
+          "viewLevel": 0,
+          "viewId": "dashboard"
+        },
+        "CreateJobsheet": {
+          "viewName": "CreateJobsheet",
+          "viewLevel": 1,
+          "viewId": "CreateJobsheet"
+        },
+        "EditJobsheet": {
+          "viewName": "EditJobsheet",
+          "viewLevel": 2,
+          "viewId": "EditJobsheet"
+        },
+        "ApproverDashboard": {
+          "viewName": "ApproverDashboard",
+          "viewLevel": 3,
+          "viewId": "ApproverDashboard"
+        },
+         "JobsheetPage": {
+          "viewName": "JobsheetPage",
+          "viewLevel": 4,
+          "viewId": "JobsheetPage"
+        },
+         "JobsheetViewPage": {
+          "viewName": "JobsheetViewPage",
+          "viewLevel": 5,
+          "viewId": "JobsheetViewPage"
+        },
+         "Reports": {
+          "viewName": "Reports",
+          "viewLevel": 6,
+          "viewId": "Reports"
+        },
+        "WorkflowLogs": {
+          "viewName": "WorkflowLogs",
+          "viewLevel": 7,
+          "viewId": "WorkflowLogs"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "kuokjobsheet.view.App",
+      "type": "XML",
+      "id": "App",
+      "async": true
+    }
+  }
+}

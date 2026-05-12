@@ -1,0 +1,257 @@
+<mvc:View
+    id="viewJobsheetPage"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    controllerName="kuokjobsheet.controller.JobsheetPage">
+
+    <Page
+        id="pageJobsheet"
+        enableScrolling="true"
+        showNavButton="true" 
+        navButtonPress="onNavBack">
+
+        <customHeader> 
+            <Bar id="barJobsheetHeader" class="sapMPageHeader">
+                <contentLeft>
+                    <Button 
+                        id="btnNavBack"
+                        icon="sap-icon://nav-back"
+                        type="Transparent"
+                        press="onNavBack"/>
+                </contentLeft>
+                <contentMiddle>
+                    <Title
+                        id="titleJobsheetHeader"
+                        text="Jobsheet Approval"
+                        level="H2"/>
+                </contentMiddle>
+                <contentRight>
+                    <Button
+                        id="btnRefreshJobsheet"
+                        icon="sap-icon://refresh"
+                        type="Transparent"
+                        press="onRefresh"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox
+                id="vbJobsheetMain"
+                class="sapUiSmallMargin"
+                style="padding-bottom:6rem;">
+
+                <Panel
+                    id="approvalEmployeeInfoPanel"
+                    headerText="Employee Information"
+                    class="sapUiMediumMarginBottom">
+
+                    <content>
+                        <VBox id="vbEmployeeInfo" class="sapUiSmallMargin">
+                            
+                            <HBox id="hbxEmployeeHeader" justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
+                                <VBox id="vbEmpNumber" width="33%">
+                                    <Label id="lblEmpNumber" text="Emp Number" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text id="txtEmpNumber" text="{/timesheetData/employeeNo}"/>
+                                </VBox>
+                                <VBox id="vbEmpName" width="33%">
+                                    <Label id="lblEmpName" text="Emp Name" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text id="txtEmpName" text="{/viewData/employeeName}"/>
+                                </VBox>
+                                <VBox id="vbDepartment" width="33%">
+                                    <Label id="lblDepartment" text="Department" class="sapUiTinyMarginBottom" design="Bold"/>
+                                    <Text id="txtDepartment" text="{/timesheetData/departmentCode}"/>
+                                </VBox>
+                            </HBox>
+
+                            <Table
+                                id="tblEmployeeTimeDetails"
+                                inset="false"
+                                growing="false"
+                                mode="None"
+                                showSeparators="All"
+                                fixedLayout="true"
+                                backgroundDesign="Translucent"
+                                class="sapUiSizeCompact sapUiSmallMarginTop">
+                                
+                                <headerToolbar>
+                                    <OverflowToolbar id="toolbarTimeDetails" design="Transparent">
+                                        <content/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+
+                                <columns>
+                                    <Column id="colTimeDetailsDate" hAlign="Center" vAlign="Middle" width="10%">
+                                        <header><Label id="hdrTimeDetailsDate" text="Date" design="Bold"/></header>
+                                    </Column>
+                                    <Column id="colTimeDetailsDay" hAlign="Center" vAlign="Middle" width="8%">
+                                        <header><Label id="hdrTimeDetailsDay" text="Day" design="Bold"/></header>
+                                    </Column>
+                                    <Column id="colTimeDetailsLeave" hAlign="Center" vAlign="Middle" width="10%">
+                                        <header><Label id="hdrTimeDetailsLeave" text="Leave" design="Bold"/></header>
+                                    </Column>
+                                    <Column id="colTimeDetailsTimeIn" hAlign="Center" vAlign="Middle" width="12%">
+                                        <header><Label id="hdrTimeDetailsTimeIn" text="Time In" design="Bold"/></header>
+                                    </Column>
+                                    <Column id="colTimeDetailsTimeOut" hAlign="Center" vAlign="Middle" width="12%">
+                                        <header><Label id="hdrTimeDetailsTimeOut" text="Time Out" design="Bold"/></header>
+                                    </Column>
+                                    <!-- ✅ MOVED: Normal Hrs now after Time Out -->
+                                    <Column id="colTimeDetailsNormalHrs" hAlign="End" vAlign="Middle" width="10%">
+                                        <header><Label id="hdrTimeDetailsNormalHrs" text="Normal Hrs" design="Bold"/></header>
+                                    </Column>
+                                    <Column id="colTimeDetailsOT1" hAlign="End" vAlign="Middle" width="8%">
+                                        <header><Label id="hdrTimeDetailsOT1" text="OT 1.0" design="Bold"/></header>
+                                    </Column>
+                                    <Column id="colTimeDetailsOT1_5" hAlign="End" vAlign="Middle" width="8%">
+                                        <header><Label id="hdrTimeDetailsOT1_5" text="OT 1.5" design="Bold"/></header>
+                                    </Column>
+                                    <Column id="colTimeDetailsOT2" hAlign="End" vAlign="Middle" width="10%">
+                                        <header><Label id="hdrTimeDetailsOT2" text="OT 2.0" design="Bold"/></header>
+                                    </Column>
+                                    <!-- ✅ MOVED: Work Through now at end -->
+                                    <Column id="colTimeDetailsWorkThrough" hAlign="Center" vAlign="Middle" width="12%">
+                                        <header><Label id="hdrTimeDetailsWorkThrough" text="Work Through" design="Bold"/></header>
+                                    </Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem id="cliTimeDetailsRow" vAlign="Middle" type="Inactive">
+                                        <cells>
+                                            <Text id="txtClockDate" text="{/timesheetData/clockDate}"/>
+                                            <Text id="txtDay" text="{/timesheetData/day}"/>
+                                            <Text id="txtLeave" text="{/timesheetData/leave}"/>
+                                            <Text id="txtTimeIn" text="{/timesheetData/timeIn}"/>
+                                            <Text id="txtTimeOut" text="{/timesheetData/timeOut}"/>
+                                            <!-- ✅ MOVED: Normal Hrs cell now after Time Out -->
+                                            <ObjectNumber id="objNormalHrs" number="{/timesheetData/normalHrs}" emphasized="false"/>
+                                            <ObjectNumber id="objOt1" number="{/timesheetData/ot1}" emphasized="false"/>
+                                            <ObjectNumber id="objOt1_5" number="{/timesheetData/ot1_5}" emphasized="false"/>
+                                            <ObjectNumber id="objOt2" number="{/timesheetData/ot2}" emphasized="false"/>
+                                            <!-- ✅ MOVED: Work Through cell now at end -->
+                                            <Text id="txtWorkThrough" text="{/timesheetData/workThrough}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <Panel
+                    id="panelJobsheetTable"
+                    headerText="Jobsheet Information"
+                    expandable="true"
+                    expanded="true" 
+                    backgroundDesign="Solid"
+                    class="sapUiSmallMarginTopBottom">
+
+                    <headerToolbar>
+                        <Toolbar id="toolbarJobsheetTable">
+                            <Title id="titleJobsheetDetails" text="Jobsheet Details"/>
+                            <ToolbarSpacer id="spacerJobsheetDetails"/>
+                        </Toolbar>
+                    </headerToolbar> 
+
+                    <content>
+                        <Table
+                            id="tblJobsheetDetails"
+                            class="sapUiMediumMarginTopBottom sapUiSizeCompact">
+
+                            <columns>
+                                <Column id="colJobsheetNo" width="14rem"><Text id="hdrJobsheetNo" text="Jobsheet Number"/></Column>
+                                <Column id="colTimeStatus" width="10rem"><Text id="hdrStatus" text="Status"/></Column>
+                                <Column id="colTimeFrom" width="10rem"><Text id="hdrTimeFrom" text="Time From"/></Column>
+                                <Column id="colTimeTo" width="10rem"><Text id="hdrTimeTo" text="Time To"/></Column>
+                                <Column id="colDuration" width="8rem"><Text id="hdrDuration" text="Duration"/></Column>
+                                <Column id="colAssignment" width="12rem"><Text id="hdrAssignment" text="Assignment Type"/></Column>
+                                <Column id="colProject" width="14rem"><Text id="hdrProject" text="Project No"/></Column>
+                                <Column id="colWBS" width="14rem"><Text id="hdrWBS" text="WBS No"/></Column>
+                                <Column id="colNetwork" width="14rem"><Text id="hdrNetwork" text="Network No"/></Column>
+                                <Column id="colActivity" width="14rem"><Text id="hdrActivity" text="Activity No"/></Column>
+                                <Column id="colWorkOrder" width="14rem"><Text id="hdrWorkOrder" text="Work Order"/></Column>
+                            </columns> 
+ 
+                            <items>
+                                <ColumnListItem id="cliJobsheetDetailRow">
+                                    <cells>
+                                       <Text id="txtJobsheetNo" text="{/viewData/jobsheetNumber}"/>
+                                       <ObjectStatus
+                                        id="objStatus"
+                                        text="{ path: '/viewData/status', formatter: '.formatStatusText' }"
+                                        state="{ path: '/viewData/status', formatter: '.formatStatusState' }"/>
+                                       <Text id="txtTimeFrom" text="{/viewData/timeFrom}"/>
+                                       <Text id="txtTimeTo" text="{/viewData/timeTo}"/>
+                                       <Text id="txtDuration" text="{/viewData/duration}"/>
+                                       <Text id="txtAssignmentType" text="{/viewData/assignmentType}"/> 
+                                       <Text id="txtProjectNo" text="{/viewData/projectNo}"/>
+                                       <Text id="txtWBSNo" text="{/viewData/wBSNo}"/>
+                                       <Text id="txtNetworkNo" text="{/viewData/networkNo}"/>
+                                       <Text id="txtActivityNo" text="{/viewData/activityNo}"/>
+                                       <Text id="txtWorkOrderNo" text="{/viewData/workOrderNo}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+
+                        </Table>
+                    </content>
+                </Panel>
+
+                <Panel
+                    id="panelRemarks"
+                    headerText="Remarks"
+                    expandable="true"
+                    expanded="true"
+                    backgroundDesign="Solid"
+                    class="sapUiSmallMarginTopBottom">
+
+                    <content>
+                        <VBox id="vbRemarksContent" class="sapUiMediumMargin">
+                            <Label id="lblRemarksTitle" text="Remarks"/>
+                            <TextArea
+                                id="taRemarks"
+                                value="{/remarks}"
+                                rows="5"
+                                width="100%"
+                                maxLength="500"
+                                placeholder="Enter remarks (required for Return)"
+                                class="sapUiMediumMarginBottom"/>
+                        </VBox>
+                    </content>
+                </Panel>
+ 
+            </VBox>
+        </content>
+
+        <footer>
+            <OverflowToolbar
+                id="footerToolbar"
+                class="sapUiSmallMarginBeginEnd"
+                visible="{= ${/viewData/status} === 'Pending' || ${/viewData/status} === 'Reversal Approve' || ${/viewData/status} === 'REVAPPROVE' }">
+
+                <ToolbarSpacer id="footerSpacer"/>
+
+                <Button
+                    id="btnReturnFooter"
+                    text="Return"
+                    type="Reject"
+                    icon="sap-icon://undo"
+                    press="onRejectPress"
+                    visible="{= ${/viewData/status} === 'Pending' }"
+                    class="sapUiSmallMarginEnd"/>
+
+                <Button
+                    id="btnApproveFooter"
+                    text="Approve"
+                    type="Accept"
+                    icon="sap-icon://accept"
+                    press="onApprovePress"/>
+
+            </OverflowToolbar>
+        </footer>
+
+    </Page>
+</mvc:View>

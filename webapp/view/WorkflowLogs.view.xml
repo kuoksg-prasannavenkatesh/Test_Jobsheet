@@ -1,0 +1,143 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="kuokjobsheet.controller.WorkflowLogs"
+    id="workflowlogs">
+
+    <Page
+        id="workflowLogsPage"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        class="sapUiContentPadding">
+
+        <!-- ================= HEADER ================= -->
+        <customHeader>
+            <Bar id="pageHeaderBar" class="sapMPageHeader">
+                <contentLeft>
+                    <Button
+                        id="navBackButton"
+                        icon="sap-icon://nav-back"
+                        press="onNavBack"
+                        type="Transparent"/>
+                </contentLeft>
+
+                <contentMiddle>
+                    <Title
+                        id="pageTitle"
+                        text="Jobsheet Number: {/jobsheetNumber}"
+                        level="H2"/>
+                </contentMiddle>
+            </Bar>
+        </customHeader>
+
+        <!-- ================= CONTENT ================= -->
+        <content>
+            <List
+                id="workflowLogList"
+                items="{/workflowLogs}"
+                noDataText="No workflow logs available"
+                growing="true"
+                growingThreshold="10"
+                class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+
+                <items>
+                    <CustomListItem id="workflowLogItemTemplate">
+                        <VBox id="itemVBoxTemplate"
+                            class="sapUiSmallMargin sapUiResponsiveContentPadding">
+
+                            <!-- ===== Role & Status ===== -->
+                            <HBox id="roleStatusHBoxTemplate"
+                                justifyContent="SpaceBetween"
+                                alignItems="Center"
+                                renderType="Bare"
+                                class="sapUiSmallMarginBottom">
+
+                                <ObjectStatus id="roleStatusTemplate"
+                                    text="{role}"
+                                    state="Information"/>
+
+                                <ObjectStatus id="workflowStatusTemplate"
+                                    text="{status}"
+                                    state="{= ${status} === 'Approved' ? 'Success' :
+                                                   ${status} === 'Returned' ? 'Warning' : 
+                                                   ${status} === 'Pending' ? 'Warning' :
+                                                   ${status} === 'Reversal Approve' ? 'Warning' :
+                                                   ${status} === 'Reversed' ? 'Success' :
+                                                   'None'}"/>
+                            </HBox>
+
+                            <!-- ===== Email ===== -->
+                            <HBox id="emailHBoxTemplate"
+                                alignItems="Center"
+                                class="sapUiSmallMarginBottom"
+                                visible="{= !!${email} }">
+
+                                <core:Icon id="emailIconTemplate"
+                                    src="sap-icon://email"
+                                    size="1.1rem"
+                                    class="sapUiSmallMarginEnd"/>
+
+                                <Text id="emailTextTemplate"
+                                    text="{email}"
+                                    class="sapThemeTextStrong"/>
+                            </HBox>
+
+                            <!-- ===== User (fallback if no email) ===== -->
+                            <HBox id="userHBoxTemplate"
+                                alignItems="Center"
+                                class="sapUiSmallMarginBottom"
+                                visible="{= !${email} }">
+
+                                <core:Icon id="userIconTemplate"
+                                    src="sap-icon://person-placeholder"
+                                    size="1.1rem"
+                                    class="sapUiSmallMarginEnd"/>
+
+                                <Text id="userIDTextTemplate"
+                                    text="{userID}"
+                                    class="sapThemeTextStrong"/>
+                            </HBox>
+
+                            <!-- ===== Date ===== -->
+                            <HBox id="dateHBoxTemplate"
+                                alignItems="Center"
+                                class="sapUiSmallMarginBottom">
+
+                                <core:Icon id="dateIconTemplate"
+                                    src="sap-icon://calendar"
+                                    size="1.1rem"
+                                    class="sapUiSmallMarginEnd"/>
+
+                                <Text id="dateTextTemplate"
+                                    text="{
+                                        path: 'log_date',
+                                        formatter: '.formatDate'
+                                    }"/>
+                            </HBox>
+
+                            <!-- ===== Comment ===== --> 
+                            <VBox id="commentVBoxTemplate"
+                                visible="{= !!${comment} }"
+                                class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+
+                                <Label id="commentLabelTemplate"
+                                    text="Comment"
+                                    class="sapThemeTextStrong sapUiTinyMarginBottom"/>
+
+                                <Text id="commentTextTemplate"
+                                    text="{comment}"
+                                    wrapping="true"/>
+                            </VBox>
+
+                            <!-- ===== Divider ===== -->
+                            <core:HTML id="dividerTemplate"
+                                content="&lt;hr style='border:none;border-top:1px solid #e5e5e5;margin:1rem 0;' /&gt;"/>
+                        </VBox>
+                    </CustomListItem>
+                </items>
+
+            </List>
+        </content>
+    </Page>
+</mvc:View>

@@ -1,0 +1,40 @@
+<mvc:View controllerName="kuokjobsheet.controller.App"
+    displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt"
+    xmlns:core="sap.ui.core"
+    height="100%">
+
+    <tnt:ToolPage id="toolPage" sideExpanded="true">
+
+        <tnt:header>
+            <tnt:ToolHeader id="_IDGenToolHeader1">
+                <Button
+                    id="sideNavigationToggleButton"
+                    icon="sap-icon://menu2"
+                    type="Transparent"
+                    press=".onSideNavButtonPress"/>
+                <ToolbarSpacer id="_IDGenToolbarSpacer"/>
+            </tnt:ToolHeader>
+        </tnt:header>
+
+        <tnt:sideContent>
+            <tnt:SideNavigation id="sideNavigation">
+                <tnt:NavigationList id="_IDGenNavigationList">
+                    <tnt:NavigationListItem
+                        id="dashboardNav"
+                        icon="sap-icon://home"
+                        text="Dashboard"
+                        select=".onNavItemSelect"
+                        key="dashboard"/>
+                </tnt:NavigationList>
+            </tnt:SideNavigation>
+        </tnt:sideContent>
+
+        <tnt:mainContents>
+            <App id="app"/>
+        </tnt:mainContents>
+
+    </tnt:ToolPage>
+</mvc:View>

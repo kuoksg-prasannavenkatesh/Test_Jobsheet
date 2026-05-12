@@ -1,0 +1,375 @@
+<mvc:View
+    controllerName="kuokjobsheet.controller.Dashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:html="http://www.w3.org/1999/xhtml"> 
+
+    <html:style> 
+        .timesheetTableWithBorders .sapMListTblCell { border-right: 1px solid #d9d9d9 !important; padding: 0.5rem !important; }
+        .timesheetTableWithBorders .sapMListTblHeaderCell { border-right: 1px solid #d9d9d9 !important; background-color: #f5f5f5 !important; font-weight: bold !important; }
+        .timesheetTableWithBorders tbody tr:nth-child(odd) { /* background-color: #fafafa !important; */ }
+        .timesheetTableWithBorders tbody tr:nth-child(even) { /* background-color: #ffffff !important; */ }
+        .timesheetTableWithBorders tbody tr:hover { /* background-color: #e8f4f8 !important; */ }
+        .timesheetTableWithBorders .sapMLIBSelected { /* background-color: #d9edf7 !important; */ }
+        .timesheetTableWithBorders .sapMListTblCell:last-child, .timesheetTableWithBorders .sapMListTblHeaderCell:last-child { border-right: none !important; }
+        .timesheetTableWithBorders table { border: 1px solid #d9d9d9 !important; }
+        .jobsheetTableWithBorders .sapMListTblCell { border-right: 1px solid #d9d9d9 !important; padding: 0.5rem !important; }
+        .jobsheetTableWithBorders .sapMListTblHeaderCell { border-right: 1px solid #d9d9d9 !important; background-color: #f5f5f5 !important; font-weight: bold !important; }
+        .jobsheetTableWithBorders tbody tr:nth-child(odd) { /* background-color: #fafafa !important; */ }
+        .jobsheetTableWithBorders tbody tr:nth-child(even) { /* background-color: #ffffff !important; */ }
+        .jobsheetTableWithBorders tbody tr:hover { /* background-color: #e8f4f8 !important; */ }
+        .jobsheetTableWithBorders .sapMLIBSelected { /* background-color: #d9edf7 !important; */ }
+        .jobsheetTableWithBorders .sapMListTblCell:last-child, .jobsheetTableWithBorders .sapMListTblHeaderCell:last-child { border-right: none !important; }
+        .jobsheetTableWithBorders table { border: 1px solid #d9d9d9 !important; }
+    </html:style>
+
+    <Page id="uid_page" showNavButton="false">
+        <customHeader>
+            <Bar id="_IDGenBar1" class="sapMPageHeader">
+                <contentLeft>
+                    <Title id="_IDGenTitle" level="H2" text="{ path: '/userRole', formatter: '.formatDashboardTitle' }"/>
+                </contentLeft>
+                <contentRight>
+                    <Button id="_IDGenButton" icon="sap-icon://refresh" press="refreshKPIs" type="Transparent"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox id="uid_vbox_main" class="sapUiSmallMargin">
+
+                <!-- KPI Tiles Panel -->
+                <Panel id="uid_kpi_panel" class="sapUiMediumMarginBottom">
+                    <content>
+                        <layout:HorizontalLayout id="uid_statusTiles" class="sapUiSmallMargin">
+                            <GenericTile id="uid_tile_pending" class="sapUiTinyMarginEnd boldTitle" header="Pending Approvals" frameType="OneByOne" press="onTilePressPendingApprovals">
+                                <TileContent id="_IDGenTileContent">
+                                    <NumericContent id="_IDGenNumericContent" value="{tiles>/pendingApprovals}" icon="sap-icon://time-entry-request" valueColor="{path:'tiles>/pendingApprovals', formatter:'.formatPendingValueColor'}"/>
+                                </TileContent>
+                            </GenericTile>
+                            <GenericTile id="uid_tile_approved" class="sapUiTinyMarginEnd boldTitle" header="Approved" frameType="OneByOne" press="onTilePressApproved">
+                                <TileContent id="_IDGenTileContent1">
+                                    <NumericContent id="_IDGenNumericContent1" value="{tiles>/approved}" icon="sap-icon://approvals" valueColor="Good"/>
+                                </TileContent>
+                            </GenericTile>
+                            <GenericTile id="uid_tile_rejected" class="sapUiTinyMarginEnd boldTitle" header="Returned" frameType="OneByOne" press="onTilePressRejected">
+                                <TileContent id="_IDGenTileContent2">
+                                    <NumericContent id="_IDGenNumericContent2" value="{tiles>/rejected}" icon="sap-icon://undo" valueColor="Error"/>
+                                </TileContent>
+                            </GenericTile>
+                            <GenericTile id="uid_tile_draft" class="sapUiTinyMarginEnd boldTitle" header="Pending Submission" frameType="OneByOne" press="onTilePressPendingSubmission">
+                                <TileContent id="_IDGenTileContent3">
+                                    <NumericContent id="_IDGenNumericContent3" value="{tiles>/pendingSubmission}" icon="sap-icon://document" valueColor="Critical"/>
+                                </TileContent>
+                            </GenericTile>
+                        </layout:HorizontalLayout>
+                    </content>
+                </Panel>
+
+                <!-- Timesheet Table Panel with Pagination -->
+                <Panel id="uid_panel_timesheet" class="sapUiMediumMarginBottom" headerText="Timesheet Records">
+                    <headerToolbar>
+                        <Toolbar id="uid_tb_timesheet">
+                            <Title id="uid_title_timesheet" text="Timesheet Records" level="H3"/>
+                            <ToolbarSpacer id="uid_tb_timesheet_spacer"/>
+                        </Toolbar>
+                    </headerToolbar>
+
+                    <content>
+                        <!-- Timesheet Filters Row 1: Date / Shift / Company / Department -->
+                        <Toolbar id="uid_timesheet_filters_toolbar_top" class="sapUiTinyMarginBottom">
+
+                            <Label id="uid_lbl_timesheet_date_from" text="From:" class="sapUiTinyMarginEnd"/>
+                            <DatePicker id="uid_timesheet_date_from" width="130px" placeholder="Start Date" class="sapUiSmallMarginEnd"/>
+
+                            <Label id="uid_lbl_timesheet_date_to" text="To:" class="sapUiTinyMarginEnd"/>
+                            <DatePicker id="uid_timesheet_date_to" width="130px" placeholder="End Date" class="sapUiSmallMarginEnd"/>
+
+                            <Label id="uid_lbl_timesheet_shift" text="Shift:" class="sapUiTinyMarginEnd"/>
+                            <ComboBox id="uid_timesheet_shift_filter" width="120px" selectedKey="All" items="{/shiftCodes}" change="onTimesheetApplyFilter" class="sapUiSmallMarginEnd">
+                                <core:Item id="_IDGenItem" key="{key}" text="{text}"/>
+                            </ComboBox>
+
+                            <Label id="uid_lbl_timesheet_company" text="Company:" class="sapUiTinyMarginEnd"/>
+                            <!-- ✅ CHANGED: added selectionChange to reload departments when company changes -->
+                            <ComboBox id="uid_timesheet_company_filter" width="150px" selectedKey="All" items="{/companyCodes}" selectionChange="onTimesheetCompanyChange" class="sapUiSmallMarginEnd">
+                                <core:Item id="_IDGenItem1" key="{key}" text="{text}"/>
+                            </ComboBox>
+
+                            <!-- ✅ NEW: Department multi-select — populated by _loadDashboardDepartments -->
+                            <Label id="uid_lbl_timesheet_dept" text="Department:" class="sapUiTinyMarginEnd"/>
+                            <MultiComboBox
+                                id="uid_timesheet_dept_filter"
+                                width="220px"
+                                placeholder="All Departments"
+                                items="{department>/results}"
+                                class="sapUiSmallMarginEnd">
+                                <core:Item key="{department>kostl}" text="{department>kostl} - {department>ltext}"/>
+                            </MultiComboBox>
+                            <!-- ✅ NEW: Allocation filter — same as Reports page -->
+                            <Label id="uid_lbl_timesheet_allocation" text="Allocation:" class="sapUiTinyMarginEnd"/>
+                            <ComboBox
+                                id="uid_timesheet_allocation_filter"
+                                width="160px"
+                                selectedKey="All"
+                                class="sapUiSmallMarginEnd">
+                                <core:Item key="All" text="All"/>
+                                <core:Item key="FULL" text="Fully Allocated"/>
+                                <core:Item key="PAR" text="Partially Allocated"/>
+                                <core:Item key="NALL" text="Not Allocated"/>
+                            </ComboBox>
+
+                        </Toolbar>
+
+                        <!-- Timesheet Filters Row 2: Search / Apply / Clear -->
+                        <Toolbar id="uid_timesheet_filters_toolbar_bottom" class="sapUiTinyMarginBottom">
+                            <Label id="uid_lbl_timesheet_search" text="Search:" class="sapUiTinyMarginEnd"/>
+                            <SearchField id="uid_search_timesheet" placeholder="Search all fields..." width="200px" class="sapUiSmallMarginEnd"/>
+                            <ToolbarSpacer id="_IDGenToolbarSpacer1"/>
+                            <Button id="uid_btn_timesheet_apply_filter" text="Apply Filter" icon="sap-icon://filter" type="Emphasized" press="onTimesheetApplyFilter" class="sapUiSmallMarginEnd"/>
+                            <Button id="uid_btn_timesheet_clear_filter" text="Clear Filter" icon="sap-icon://clear-filter" type="Ghost" press="onTimesheetClearFilter"/>
+                        </Toolbar>
+
+                        <ScrollContainer id="uid_sc_timesheet" width="100%" horizontal="true">
+                            <Table id="uid_table_timesheet" items="{path: '/paginatedTimesheetRecords'}" mode="MultiSelect" class="sapUiSizeCompact timesheetTableWithBorders" growing="false" width="auto" selectionChange="onTimesheetSelectionChange">
+                               <columns>
+                                    <Column id="ts_col_action" width="8rem"><Text id="ts_txt_action" text="Action"/></Column>
+                                    <Column id="ts_col_empname" width="7rem"><Text id="ts_txt_empname" text="Employee Name"/></Column>
+                                    <Column id="ts_col_empno" width="5rem"><Text id="ts_txt_empno" text="Employee No"/></Column>
+                                    <Column id="ts_col_cocode" width="5rem"><Text id="ts_txt_cocode" text="Company Code"/></Column>
+                                    <Column id="ts_col_cocodename" width="10rem"><Text id="ts_txt_cocodename" text="Company Name"/></Column>
+                                    <Column id="ts_col_skill" width="5rem"><Text id="ts_txt_skill" text="Skill Set Code"/></Column>
+                                    <Column id="ts_col_dept" width="6rem"><Text id="ts_txt_dept" text="Department Code"/></Column>
+                                    <Column id="ts_col_deptname" width="6rem"><Text id="ts_txt_deptname" text="Department Name"/></Column>
+                                    <Column id="ts_col_cost" width="6rem"><Text id="ts_txt_cost" text="Cost Centre Code"/></Column>
+                                    <Column id="ts_col_otgroup" width="6rem"><Text id="ts_txt_otgroup" text="Overtime Group Code"/></Column>
+                                    <Column id="ts_col_clockdate" width="6rem"><Text id="ts_txt_clockdate" text="Clock Date"/></Column>
+                                    <Column id="ts_col_day" width="3rem"><Text id="ts_txt_day" text="Day"/></Column>
+                                    <Column id="ts_col_shift" width="6rem"><Text id="ts_txt_shift" text="Shift Code"/></Column>
+                                    <Column id="ts_col_reader" width="5rem"><Text id="ts_txt_reader" text="Reader No In"/></Column>
+                                    <Column id="ts_col_timein" width="6rem"><Text id="ts_txt_timein" text="Time In"/></Column>
+                                    <Column id="ts_col_timeout" width="6rem"><Text id="ts_txt_timeout" text="Time Out"/></Column>
+                                    <!-- ✅ MOVED: Normal Hrs now after Time Out -->
+                                    <Column id="ts_col_normal" width="4rem"><Text id="ts_txt_normal" text="Normal Hrs"/></Column>
+                                    <Column id="ts_col_ot1" width="4rem"><Text id="ts_txt_ot1" text="OT1.0 (hrs)"/></Column>
+                                    <Column id="ts_col_ot15" width="4rem"><Text id="ts_txt_ot15" text="OT1.5 (hrs)"/></Column>
+                                    <Column id="ts_col_ot2" width="4rem"><Text id="ts_txt_ot2" text="OT2.0 (hrs)"/></Column>
+                                    <Column id="ts_col_ot3" width="4rem"><Text id="ts_txt_ot3" text="OT3.0 (hrs)"/></Column>
+                                    <Column id="ts_col_ot4" width="4rem"><Text id="ts_txt_ot4" text="OT4.0 (hrs)"/></Column>
+                                    <Column id="ts_col_noot" width="5rem"><Text id="ts_txt_noot" text="OT Hours (For No OT)"/></Column>
+                                    <!-- ✅ MOVED: WorkThrough now at end -->
+                                    <Column id="ts_col_workthrough" width="7rem"><Text id="ts_txt_workthrough" text="WorkThrough"/></Column>
+                                    <Column id="ts_col_leave" width="8rem"><Text id="ts_txt_leave" text="Leave"/></Column>
+                                    <Column id="ts_col_ph" width="4rem"><Text id="ts_txt_ph" text="PH"/></Column>
+                                    <Column id="ts_col_appby" width="9rem"><Text id="ts_txt_appby" text="Timesheet Approved By Employee No"/></Column>
+                                    <Column id="ts_col_appdate" width="6rem"><Text id="ts_txt_appdate" text="Timesheet Approved Date"/></Column>
+                                    <Column id="ts_col_apptime" width="6rem"><Text id="ts_txt_apptime" text="Timesheet Approved Time"/></Column>
+                                    <Column id="ts_col_cardnum" width="6rem"><Text id="ts_txt_cardnum" text="Employee Card Num"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem id="uid_cl_ts" press="onTimesheetRowPress" type="Active">
+                                        <cells>
+                                            <Button id="ts_btn_assignJob" text="Assign Job" icon="sap-icon://add" press="onCreateJobsheet"/>
+                                            <Text id="ts_txt_cell_empname" text="{employeeName}"/>
+                                            <Text id="ts_txt_cell_empno" text="{employeeNo}"/>
+                                            <Text id="ts_txt_cell_cocode" text="{companyCode}"/>
+                                            <Text id="ts_txt_cell_cocodename" text="{companyName}"/>
+                                            <Text id="ts_txt_cell_skill" text="{skillSetCode}"/>
+                                            <Text id="ts_txt_cell_dept" text="{departmentCode}"/>
+                                            <Text id="ts_txt_cell_name" text="{departmentName}"/>
+                                            <Text id="ts_txt_cell_cost" text="{costCentreCode}"/>
+                                            <Text id="ts_txt_cell_otgroup" text="{otGroupCode}"/>
+                                            <Text id="ts_txt_cell_clockdate" text="{clockDate}"/>
+                                            <Text id="ts_txt_cell_day" text="{day}"/>
+                                            <Text id="ts_txt_cell_shift" text="{shiftCode}"/>
+                                            <Text id="ts_txt_cell_reader" text="{readerNoIn}"/>
+                                            <Text id="ts_txt_cell_timein" text="{oTimeIn}"/>
+                                            <Text id="ts_txt_cell_timeout" text="{oTimeOut}"/>
+                                            <!-- ✅ MOVED: Normal Hrs cell now after Time Out -->
+                                            <ObjectNumber id="ts_obj_normal" number="{normalHrs}"/>
+                                            <ObjectNumber id="ts_obj_ot1" number="{ot1}"/>
+                                            <ObjectNumber id="ts_obj_ot15" number="{ot1_5}"/>
+                                            <ObjectNumber id="ts_obj_ot2" number="{ot2}"/>
+                                            <ObjectNumber id="ts_obj_ot3" number="{ot3}"/>
+                                            <ObjectNumber id="ts_obj_ot4" number="{ot4}"/>
+                                            <ObjectNumber id="ts_obj_noot" number="{otHoursNoOt}"/>
+                                            <!-- ✅ MOVED: WorkThrough cell now at end -->
+                                            <Text id="ts_txt_cell_workthrough" text="{workThrough}"/>
+                                            <Text id="ts_txt_cell_leave" text="{leave}"/>
+                                            <Text id="ts_txt_cell_ph" text="{publicHoliday}"/>
+                                            <Text id="ts_txt_cell_appby" text="{approvedByEmpNo}"/>
+                                            <Text id="ts_txt_cell_appdate" text="{approvedDate}"/>
+                                            <Text id="ts_txt_cell_apptime" text="{approvedTime}"/>
+                                            <Text id="ts_txt_cell_cardnum" text="{employeeCardNum}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- Timesheet Pagination Toolbar -->
+                        <Toolbar id="uid_timesheet_pagination_toolbar" class="sapUiSmallMarginTop">
+                            <ToolbarSpacer id="_IDGenToolbarSpacer2"/>
+                            <Label id="uid_lbl_timesheet_showing" text="Items per page:"/>
+                            <ComboBox id="uid_timesheet_items_per_page" selectedKey="{/timesheetPagination/itemsPerPage}" selectionChange="onTimesheetItemsPerPageChange" width="80px">
+                                <core:Item id="_IDGenItem2" key="5" text="5"/>
+                                <core:Item id="_IDGenItem3" key="10" text="10"/>
+                                <core:Item id="_IDGenItem4" key="25" text="25"/>
+                                <core:Item id="_IDGenItem5" key="50" text="50"/>
+                                <core:Item id="_IDGenItem6" key="100" text="100"/>
+                            </ComboBox>
+                            <ToolbarSpacer id="_IDGenToolbarSpacer3"/>
+                            <Label id="uid_lbl_timesheet_page_info" text="{= 'Page ' + ${/timesheetPagination/currentPage} + ' of ' + ${/timesheetPagination/totalPages} + ' (' + ${/timesheetPagination/totalItems} + ' items)' }"/>
+                            <ToolbarSpacer id="_IDGenToolbarSpacer4"/>
+                            <Button id="uid_btn_timesheet_first_page" icon="sap-icon://close-command-field" tooltip="First Page" press="onTimesheetFirstPage" enabled="{= ${/timesheetPagination/currentPage} > 1 }"/>
+                            <Button id="uid_btn_timesheet_prev_page" icon="sap-icon://navigation-left-arrow" tooltip="Previous Page" press="onTimesheetPreviousPage" enabled="{= ${/timesheetPagination/currentPage} > 1 }"/>
+                            <Input id="uid_input_timesheet_page_number" value="{/timesheetPagination/currentPage}" width="60px" textAlign="Center" type="Number" change="onTimesheetPageNumberChange"/>
+                            <Button id="uid_btn_timesheet_next_page" icon="sap-icon://navigation-right-arrow" tooltip="Next Page" press="onTimesheetNextPage" enabled="{= ${/timesheetPagination/currentPage} &lt; ${/timesheetPagination/totalPages} }"/>
+                            <Button id="uid_btn_timesheet_last_page" icon="sap-icon://open-command-field" tooltip="Last Page" press="onTimesheetLastPage" enabled="{= ${/timesheetPagination/currentPage} &lt; ${/timesheetPagination/totalPages} }"/>
+                            <ToolbarSpacer id="_IDGenToolbarSpacer5"/>
+                        </Toolbar>
+                    </content>
+                </Panel>
+
+                <!-- Jobsheet Table Panel with Pagination and Movable Columns -->
+                <Panel id="uid_panel_jobsheet" class="sapUiMediumMarginBottom" headerText="Jobsheet Records">
+                    <headerToolbar>
+                        <Toolbar id="uid_tb_jobsheet">
+                            <Title id="uid_title_jobsheet" text="Jobsheet Records" level="H3"/>
+                            <ToolbarSpacer id="uid_tb_jobsheet_spacer"/>
+                            <Button id="uid_btn_withdraw" text="Withdraw" icon="sap-icon://decline" type="Reject" width="110px" press="onWithdrawJobsheet" enabled="{/ui/hasJobsheetSelection}"/>
+                            <Button id="uid_btn_reverse" text="Reverse Posting" visible="{= ${/userRole} === 'PAX_JS_DATA_ENTRY_OFFCIER' }" icon="sap-icon://undo" type="Ghost" width="140px" class="sapUiSmallMarginBegin" press="onReversePosting" enabled="{/ui/hasJobsheetSelection}"/>
+                        </Toolbar>
+                    </headerToolbar>
+                    <content>
+                        <Toolbar id="uid_tb_jobsheet_filters" class="sapUiTinyMarginBottom">
+                            <Label id="uid_lbl_jobsheet_date_from" text="From:" class="sapUiTinyMarginEnd"/>
+                            <DatePicker id="uid_jobsheet_date_from" width="130px" placeholder="Start Date" class="sapUiSmallMarginEnd"/>
+                            <Label id="uid_lbl_jobsheet_date_to" text="To:" class="sapUiTinyMarginEnd"/>
+                            <DatePicker id="uid_jobsheet_date_to" width="130px" placeholder="End Date" class="sapUiSmallMarginEnd"/>
+                            <Label id="uid_lbl_jobsheet_company_filter" text="Company:" class="sapUiTinyMarginEnd"/>
+                            <ComboBox id="uid_jobsheet_company_filter" width="160px" selectedKey="All" items="{/companyCodes}" class="sapUiSmallMarginEnd">
+                                <core:Item id="_IDGenItem7" key="{key}" text="{text}"/>
+                            </ComboBox>
+                            <Label id="uid_lbl_jobsheet_status_filter" text="Status:" class="sapUiTinyMarginEnd"/>
+                            <ComboBox id="uid_jobsheet_status_filter" width="150px" selectedKey="All" class="sapUiSmallMarginEnd">
+                                <core:Item id="_IDGenItem8" key="All" text="All"/>
+                                <core:Item id="_IDGenItem9" key="Draft" text="Draft"/>
+                                <core:Item id="_IDGenItem10" key="Pending" text="Pending"/>
+                                <core:Item id="_IDGenItem11" key="Approved" text="Approved"/>
+                                <core:Item id="_IDGenItem12" key="Returned" text="Returned"/>
+                                <core:Item id="_IDGenItem13" key="Reversal Approve" text="Reversal Approve"/>
+                                <core:Item id="_IDGenItem14" key="Reversed" text="Reversed"/>
+                            </ComboBox>
+                            <SearchField id="uid_search_jobsheet" placeholder="Search all fields..." width="200px" class="sapUiSmallMarginEnd"/>
+                            <Button id="uid_btn_jobsheet_apply_filter" text="Apply Filter" icon="sap-icon://filter" type="Emphasized" press="onJobsheetApplyFilter" class="sapUiSmallMarginEnd"/>
+                            <Button id="uid_btn_jobsheet_clear_filter" text="Clear Filter" icon="sap-icon://clear-filter" type="Ghost" press="onJobsheetClearFilter"/>
+                        </Toolbar>
+                        <ScrollContainer id="uid_sc_jobsheet" width="100%" horizontal="true">
+                            <Table id="uid_table_jobsheet" items="{path: '/paginatedJobsheetRecords'}" mode="MultiSelect" class="sapUiSizeCompact jobsheetTableWithBorders" width="auto" selectionChange="onJobsheetSelectionChange">
+                                <columns>
+                                    <Column id="uid_col_js_id" width="5rem"><Text id="uid_col_js_id_text" text="Jobsheet ID"/></Column>
+                                    <Column id="uid_col_js_actions" width="4rem"><Text id="uid_col_js_actions_text" text="Actions"/></Column>
+                                    <Column id="uid_col_js_status" width="7rem"><Text id="uid_col_js_status_text" text="Jobsheet Status"/></Column>
+                                    <Column id="uid_col_js_sap_status" width="4rem"><Text id="uid_col_js_sap_status_text" text="SAP Status"/></Column>
+                                    <Column id="uid_col_js_empNo" width="5rem"><Text id="uid_col_js_project_empNo" text="Employee No"/></Column>
+                                    <Column id="colJobNo_name" width="5rem"><Text id="Employee_Name" text="Employee Name"/></Column>
+                                    <Column id="colJobNo_Department" width="6rem"><Text id="Department" text="Department"/></Column>
+                                    <Column id="uid_col_js_project" width="4rem"><Text id="uid_col_js_project_text" text="Project No"/></Column>
+                                    <Column id="uid_col_js_Clock_Date" width="6rem"><Text id="uid_col_js_date_Clock_Date" text="Clock Date"/></Column>
+                                    <Column id="uid_col_js_date" width="5rem"><Text id="uid_col_js_date_text" text="Date"/></Column>
+                                    <Column id="uid_col_js_timefrom" width="4rem"><Text id="uid_col_js_timefrom_text" text="Time From"/></Column>
+                                    <Column id="uid_col_js_timeto" width="4rem"><Text id="uid_col_js_timeto_text" text="Time To"/></Column>
+                                    <Column id="uid_col_js_work_th_break" width="7rem"><Text id="uid_col_js_work_th_break_text" text="WorkThrough"/></Column>
+                                    <Column id="uid_col_js_duration" width="5rem"><Text id="uid_col_js_duration_text" text="Duration (hrs)"/></Column>
+                                    <Column id="uid_col_js_wbs" width="8rem"><Text id="uid_col_js_wbs_text" text="WBS No"/></Column>
+                                    <Column id="uid_col_js_network" width="5rem"><Text id="uid_col_js_network_text" text="Network No"/></Column>
+                                    <Column id="uid_col_js_activity" width="5rem"><Text id="uid_col_js_activity_text" text="Activity No"/></Column>
+                                    <Column id="uid_col_js_wo" width="6rem"><Text id="uid_col_js_wo_text" text="Work Order No"/></Column>
+                                    <Column id="uid_col_js_po" width="7rem" visible="{= ${/userRole} === 'PAX_JS_DATA_ENTRY_OFFCIER_RSC' }"><Text id="_IDGenText" text="PO Number"/></Column>
+                                    <Column id="uid_col_js_ot1" width="4rem"><Text id="uid_col_js_wo_text1" text="OT1.0 (hrs)"/></Column>
+                                    <Column id="uid_col_js_ot15" width="4rem"><Text id="uid_col_js_wo_text2" text="OT1.5 (hrs)"/></Column>
+                                    <Column id="uid_col_js_ot2" width="4rem"><Text id="uid_col_js_wo_text3" text="OT2.0 (hrs)"/></Column>
+                                    <Column id="uid_col_js_ot3" width="4rem"><Text id="uid_col_js_wo_text4" text="OT3.0 (hrs)"/></Column>
+                                    <Column id="uid_col_js_ot4" width="4rem"><Text id="uid_col_js_wo_text5" text="OT4.0 (hrs)"/></Column>
+                                    <Column id="uid_col_js_noot" width="5rem"><Text id="uid_col_js_noot_text" text="OT Hours (For No OT)"/></Column>
+                                    <Column id="uid_col_js_approvedby" width="8rem"><Text id="uid_col_js_approvedby_text" text="Approver Name"/></Column>
+                                    <Column id="uid_col_js_documentNo" width="7rem"><Text id="uid_col_js_documentNo_text" text="Document No."/></Column>
+                                    <Column id="uid_col_js_reason" width="13rem"><Text id="uid_col_js_reason_text" text="Reason"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem id="uid_cl_js" type="Active">
+                                        <cells>
+                                            <Text id="uid_text_js_id" text="{jobsheetId}"/>
+                                            <MenuButton id="mbRowActions" text="..." type="Transparent">
+                                                <menu>
+                                                    <Menu id="menuRowActions">
+                                                        <MenuItem id="miViewRow" text="View" press="onJobsheetView"/>
+                                                        <MenuItem id="miWorkflowLogsRow" text="Workflow Logs" press="onPressWorkflowLogs"/>
+                                                        <MenuItem id="EditJobsheet" text="Edit" visible="{= ${status} === 'Returned' || ${status} === 'Draft' }" press="onJobsheetEdit"/>
+                                                    </Menu>
+                                                </menu>
+                                            </MenuButton>
+                                            <ObjectStatus id="uid_text_js_status" text="{= ${status} ? ${status} : 'Pending' }" state="{path: 'status', formatter: '.formatStatusState'}"/>
+                                            <Text id="uid_text_js_sap_status" text="{sapStatus}"/>
+                                            <Text id="uid_text_js_project" text="{employeeNo}"/>
+                                            <Text id="txtEmployeeNameCel1" text="{employeeName}"/>
+                                            <Text id="txtDepartmentCell1" text="{dept_code}"/>
+                                            <Text id="uid_text_js_empNo" text="{projectNo}"/>
+                                            <Text id="uid_text_js_ts_date" text="{ path: 'ts_date', formatter: '.formatSapDateToDDMMYYYY' }"/>
+                                            <Text id="uid_text_js_date" text="{date}"/>
+                                            <Text id="uid_text_js_timeFrom" text="{timeFrom}"/>
+                                            <Text id="uid_text_js_timeTo" text="{timeTo}"/>
+                                            <Text id="uid_text_js_work_th_break" text="{ path: 'work_th_break', formatter: '.formatWorkThroughBreak' }"/>
+                                            <Text id="uid_text_js_duration" text="{duration}"/>
+                                            <Text id="uid_text_js_wbs" text="{wbs_no}"/>
+                                            <Text id="uid_text_js_network" text="{networkNo}"/>
+                                            <Text id="uid_text_js_activity" text="{activity_no}"/>
+                                            <Text id="uid_text_js_wo" text="{workorder_no}"/>
+                                            <Text id="_IDGenText1" text="{poNumber}" visible="{= ${/userRole} === 'PAX_JS_DATA_ENTRY_OFFCIER_RSC' }"/>
+                                            <ObjectNumber id="ts_obj_ot11" number="{ot1_0}"/>
+                                            <ObjectNumber id="ts_obj_ot22" number="{ot1_5}"/>
+                                            <ObjectNumber id="ts_obj_ot33" number="{ot2_0}"/>
+                                            <ObjectNumber id="ts_obj_ot44" number="{ot3_0}"/>
+                                            <ObjectNumber id="ts_obj_ot55" number="{ot4_0}"/>
+                                            <ObjectNumber id="ts_obj_js_noot" number="{otHoursNoOt}"/>
+                                            <Text id="uid_text_js_approvedBy" text="{approvedBy}"/>
+                                            <Text id="uid_text_js_documentNo" text="{documentNo}"/>
+                                            <Text id="uid_text_js_reason" text="{reason}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </ScrollContainer>
+
+                        <!-- Jobsheet Pagination Toolbar -->
+                        <Toolbar id="uid_pagination_toolbar" class="sapUiSmallMarginTop">
+                            <ToolbarSpacer id="_IDGenToolbarSpacer6"/>
+                            <Label id="uid_lbl_showing" text="Items per page:"/>
+                            <ComboBox id="uid_items_per_page" selectedKey="{/jobsheetPagination/itemsPerPage}" selectionChange="onItemsPerPageChange" width="80px">
+                                <core:Item id="_IDGenItem15" key="5" text="5"/>
+                                <core:Item id="_IDGenItem16" key="10" text="10"/>
+                                <core:Item id="_IDGenItem17" key="25" text="25"/>
+                                <core:Item id="_IDGenItem18" key="50" text="50"/>
+                                <core:Item id="_IDGenItem19" key="100" text="100"/>
+                            </ComboBox>
+                            <ToolbarSpacer id="_IDGenToolbarSpacer7"/>
+                            <Label id="uid_lbl_page_info" text="{= 'Page ' + ${/jobsheetPagination/currentPage} + ' of ' + ${/jobsheetPagination/totalPages} + ' (' + ${/jobsheetPagination/totalItems} + ' items)' }"/>
+                            <ToolbarSpacer id="_IDGenToolbarSpacer8"/>
+                            <Button id="uid_btn_first_page" icon="sap-icon://close-command-field" tooltip="First Page" press="onFirstPage" enabled="{= ${/jobsheetPagination/currentPage} > 1 }"/>
+                            <Button id="uid_btn_prev_page" icon="sap-icon://navigation-left-arrow" tooltip="Previous Page" press="onPreviousPage" enabled="{= ${/jobsheetPagination/currentPage} > 1 }"/>
+                            <Input id="uid_input_page_number" value="{/jobsheetPagination/currentPage}" width="60px" textAlign="Center" type="Number" change="onPageNumberChange"/>
+                            <Button id="uid_btn_next_page" icon="sap-icon://navigation-right-arrow" tooltip="Next Page" press="onNextPage" enabled="{= ${/jobsheetPagination/currentPage} &lt; ${/jobsheetPagination/totalPages} }"/>
+                            <Button id="uid_btn_last_page" icon="sap-icon://open-command-field" tooltip="Last Page" press="onLastPage" enabled="{= ${/jobsheetPagination/currentPage} &lt; ${/jobsheetPagination/totalPages} }"/>
+                            <ToolbarSpacer id="_IDGenToolbarSpacer9"/>
+                        </Toolbar>
+                    </content>
+                </Panel>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>
